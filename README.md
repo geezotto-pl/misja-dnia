@@ -4,4 +4,4 @@
 
 Aplikacja: https://geezotto-pl.github.io/misja-dnia/
 
-Awatary: styl „Lorelei” (Lisa Wischofsky, CC0 1.0) oraz wcześniej „Notionists” (Zoish, CC0 1.0), przez bibliotekę DiceBear (MIT). Czcionka: Caveat (SIL OFL 1.1).
+Awatary: styl „Lorelei” (Lisa Wischofsky, CC0 1.0) oraz wcześniej „Notionists” (Zoish, CC0 1.0), przez bibliotekę DiceBear (MIT). Czcionki: Barlow, Barlow Semi Condensed i Caveat (SIL OFL 1.1).

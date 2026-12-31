@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Misja Dnia</title>
-<meta name="theme-color" content="#F3EAD3">
+<meta name="theme-color" content="#1B4332">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -183,6 +183,63 @@ body.withnav #app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .mcard.wk{background:#FFFCF3;border-style:dashed}
 .steps{display:inline-flex;gap:4px;vertical-align:middle;margin-right:4px}.steps i{width:12px;height:12px;border-radius:50%;border:2px solid var(--green);display:inline-block}.steps i.on{background:var(--green)}
 .tag{background:#EEF3F8;color:var(--blue);border-radius:999px;padding:1px 8px;font-size:12px}
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* ===== wygląd 2.1: szlaki turystyczne. Kolor szlaku = trudność ===== */
+:root{--paper:#EDF1EC;--paper2:#FFFFFF;--line:#CBD5CC;--ink:#17261F;--ink2:#4F6057;--red:#C8261E;--red2:#961A14;--green:#1E7A45;--blue:#1D5BA6;--gold:#1D5BA6;--forest:#1B4332;--sun:#F4C430;--hero:#17261F;--sign:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif}
+html,body{background:var(--paper);font-family:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:var(--paper)}
+h1,h2,.hand,.sec h3,.wkhead,.jday,.pp-name,.pp-class,.typecode,.timer,.tgl button b,.stats b,.jstamp b,.pp-head b,.stamp,.xpbox b{font-family:var(--sign);font-weight:700;letter-spacing:0}
+h1{font-size:46px;color:var(--forest)}h2{font-size:31px}.sec h3{font-size:25px}.jday{font-size:20px;color:var(--ink)}
+.wkhead{font-size:22px;margin:26px 0 8px}.wkhead .small{font-weight:400;font-family:"Barlow",sans-serif}
+.kat{text-transform:none;letter-spacing:0;font-size:15px}
+.page{border:none;border-radius:10px;box-shadow:none;animation:none;padding:20px 18px}.page:before{display:none}
+.btn{border-radius:10px;font-weight:600}.btn.main{background:var(--forest);box-shadow:none}.btn.main:disabled{background:#A9B8AE;color:#fff}
+.btn.ghost{background:#fff;border-width:1.5px;font-size:17px;min-height:50px;padding:12px}
+.btn:focus-visible,.chip:focus-visible,.opt:focus-visible,.sign:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.prog{background:#D5DED6}.prog i{background:var(--forest)}
+.opt{border-radius:10px;border-width:1.5px}.opt.on{border-color:var(--forest);background:#EAF3EC;box-shadow:inset 0 0 0 1px var(--forest)}
+.chip{border-width:1.5px}.chip.on{background:var(--forest);border-color:var(--forest);color:#fff}
+.tgl button.on{background:var(--forest);border-color:var(--forest);color:#fff}.typecode{color:var(--forest)}
+.rate button.on{border-color:var(--forest);background:#EAF3EC}input[type=range]{accent-color:var(--forest)}
+.note,.hint{background:#FFF6D6;border-color:#E9D58B}
+.box,.mcard,.jentry,.stats div,.mission,.brow{border-width:1.5px;border-radius:10px}
+.box{background:#F6F8F5}
+.mission,.mission.N,.mission.H,.mission.X{border-left-width:1.5px;border-left-color:var(--line)}
+.lvl{background:none;padding:0;border-radius:0;color:var(--ink)!important;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:7px;margin:0}
+.lvl:before,.blaze{content:"";flex:none;width:18px;height:18px;border:1px solid #9FAEA4;border-radius:2px;--c:var(--green);background:linear-gradient(#fff 0 33.3%,var(--c) 33.3% 66.7%,#fff 66.7%)}
+.lvl.N:before,.blaze.N{--c:var(--blue)}.lvl.H:before,.blaze.H{--c:var(--red)}.lvl.X:before,.blaze.X{--c:#111}
+.lvl.N,.lvl.H,.lvl.X{background:none}
+.chips+.opt{margin-top:18px}
+/* nagłówek dnia */
+.trail{margin:-16px -18px 16px;padding:calc(16px + env(safe-area-inset-top)) 18px 18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='220' fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.5'%3E%3Cpath d='M-20 170C60 120 90 190 170 150S300 60 420 110M-20 140C50 90 100 160 170 118S300 25 420 75M-20 110C40 60 110 125 170 85S290-5 420 40M-20 200C70 155 90 215 180 182S310 95 420 145M250 185c30-25 80-25 100 0s-10 45-50 45-75-25-50-45zM275 192c18-12 45-12 55 0s-5 25-27 25-42-14-28-25z'/%3E%3C/svg%3E") center/cover,var(--forest);color:#fff}
+.trail h2{margin:0;font-size:34px}.trail .small{color:#CFE0D5}.trail .dayhead{margin:0}.trail .xpbox,.trail .xpbox b{color:#fff}.trail .xpbox b{font-size:26px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
+.week div{text-align:center;font-size:14px;color:#CFE0D5}.week i{display:flex;align-items:center;justify-content:center;height:30px;margin-top:4px;border-radius:3px;border:1.5px dashed rgba(255,255,255,.35)}
+.week .on i{border:none;background:linear-gradient(#fff 0 33.3%,var(--c) 33.3% 66.7%,#fff 66.7%)}.week .now{color:#fff;font-weight:600}.week .now i{border:2px solid var(--sun)}.week .now.on i{border:none;box-shadow:0 0 0 2px var(--sun)}
+.modebar{margin:0 0 10px}
+/* drogowskaz: misja dnia */
+.signwrap{filter:drop-shadow(0 1px 0 #9FAEA4) drop-shadow(0 0 1px #6F8277);margin:0 -4px 14px 0}
+.sign{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:#fff;border:none;border-radius:8px 0 0 8px;padding:18px 46px 18px 18px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 34px) 0,100% 50%,calc(100% - 34px) 100%,0 100%);position:relative}
+.sign .mtop{justify-content:flex-start;gap:18px;margin-bottom:10px}.sign .mt{font-family:var(--sign);font-weight:700;font-size:26px;line-height:1.18}
+.sign .meta{font-size:16px;margin-top:12px}.sign.done{background:#EAF3EC}.sign .donebadge{position:static;display:inline-block;margin-top:12px}
+.donebadge{font-family:var(--sign);transform:none;font-size:17px;border:none;background:var(--green);color:#fff;border-radius:4px;padding:3px 10px}
+.mcard{border-left-width:1.5px;border-left-color:var(--line);box-shadow:none}.mcard.N,.mcard.H,.mcard.X{border-left-color:var(--line)}
+.mcard.wk{background:#fff;border-style:solid}.mcard.done{opacity:1;background:#EAF3EC}
+.mcard .mt{font-size:18px}.mtop .lvl{margin-left:0}
+.startbox{background:#FFF6D6;border-color:#E9D58B;border-radius:10px}.sbar i{background:#EADFB4}.sbar i.on{background:var(--forest)}
+.herobox{background:#fff;border:1.5px solid var(--line);border-radius:10px}.herobox b{color:var(--ink)}.herotag{background:#111;color:var(--sun);letter-spacing:0;border-radius:4px}
+.nav{box-shadow:none}.nav button{font-size:14px;border-radius:8px}.nav button.on{color:var(--forest);background:#EAF3EC;font-weight:600}
+.passport{border-radius:10px;box-shadow:none}.pp-head{background:var(--forest);color:#fff;letter-spacing:0;text-transform:none;font-size:15px}.pp-head b{font-size:20px}.pp-class{font-size:23px;color:var(--green)}.pp-name{font-size:30px}.pp-desc{font-style:normal}
+.stamp,.stamp:nth-child(2n),.stamp:nth-child(3n){transform:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;font-size:18px}
+.jstamp{border-width:2.5px;border-style:solid}.jstamp.N{border-color:var(--blue);color:var(--blue)}.jstamp.X{border-color:#111;color:#111}.jnote{font-family:"Caveat",cursive;font-style:normal;font-size:23px;line-height:1.15;color:var(--blue)}
+.iosbox{border-width:1.5px;border-radius:10px}.toast{background:var(--ink);border-radius:8px;white-space:normal;width:max-content;max-width:88vw;text-align:center}
+.welcome-art{margin:-20px -18px 18px;padding:28px 0;border-radius:10px 10px 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='220' fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.5'%3E%3Cpath d='M-20 170C60 120 90 190 170 150S300 60 420 110M-20 140C50 90 100 160 170 118S300 25 420 75M-20 110C40 60 110 125 170 85S290-5 420 40M-20 200C70 155 90 215 180 182S310 95 420 145M250 185c30-25 80-25 100 0s-10 45-50 45-75-25-50-45zM275 192c18-12 45-12 55 0s-5 25-27 25-42-14-28-25z'/%3E%3C/svg%3E") center/cover,var(--forest)}.welcome-art img{border-radius:22px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -397,7 +454,7 @@ function head(){
   var showBack=S.hist.length>0||S.step==="edit"||S.step==="editAvatar";
   var pct=S.step==="edit"||S.step==="editAvatar"||i<0?100:Math.max(0,Math.min(100,(i)/(n)*100));
   return '<div class="top">'+(showBack?'<button class="back" onclick="back()" aria-label="Wstecz">←</button>':'<span style="width:30px"></span>')+
-    '<div class="prog"><i style="width:'+pct+'%"></i></div><span class="step-label">'+""+'</span></div>';
+    (D.g?'<div style="flex:1"></div>':'<div class="prog"><i style="width:'+pct+'%"></i></div>')+'<span class="step-label">'+""+'</span></div>';
 }
 function bar(label,dis,fn){return '<div class="bar"><div class="in"><button class="btn main" id="nextBtn" '+(dis?"disabled":"")+' onclick="'+(fn||"next()")+'">'+label+'</button></div></div>'}
 function chips(name,list,multi){
@@ -637,13 +694,13 @@ document.getElementById("fileGal").addEventListener("change",onFile);
 function radar(c){
   var cx=165,cy=150,R=105,n=5,pts=[],grid="",labels="";
   function P(i,r){var a=-Math.PI/2+i*2*Math.PI/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]}
-  for(var lv=1;lv<=4;lv++){grid+='<polygon points="'+AREAS.map(function(_,i){return P(i,R*lv/4).join(",")}).join(" ")+'" fill="none" stroke="#D9CBA8" stroke-width="1.5" stroke-dasharray="'+(lv<4?"3 4":"0")+'"/>'}
-  AREAS.forEach(function(a,i){var p=P(i,R);grid+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#D9CBA8" stroke-width="1.5"/>';
-    var l=P(i,R+26);labels+='<text x="'+l[0]+'" y="'+(l[1]+5)+'" text-anchor="middle" font-size="15" fill="#3B2F2A" font-family="system-ui">'+a.em+' '+a.n+'</text>';
+  for(var lv=1;lv<=4;lv++){grid+='<polygon points="'+AREAS.map(function(_,i){return P(i,R*lv/4).join(",")}).join(" ")+'" fill="none" stroke="#B4C3B8" stroke-width="1.5" stroke-dasharray="'+(lv<4?"3 4":"0")+'"/>'}
+  AREAS.forEach(function(a,i){var p=P(i,R);grid+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#B4C3B8" stroke-width="1.5"/>';
+    var l=P(i,R+26);labels+='<text x="'+l[0]+'" y="'+(l[1]+5)+'" text-anchor="middle" font-size="15" fill="#17261F" font-family="system-ui">'+a.em+' '+a.n+'</text>';
     pts.push(P(i,Math.max(.6,c[a.k])/10*R).join(","))});
-  var dots=AREAS.map(function(a,i){var p=P(i,Math.max(.6,c[a.k])/10*R);return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#B5442F"/>'}).join("");
+  var dots=AREAS.map(function(a,i){var p=P(i,Math.max(.6,c[a.k])/10*R);return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#1E7A45"/>'}).join("");
   return '<svg class="radar" viewBox="0 0 330 300" role="img" aria-label="Strefy komfortu">'+grid+
-    '<polygon points="'+pts.join(" ")+'" fill="rgba(181,68,47,.22)" stroke="#B5442F" stroke-width="3" stroke-linejoin="round"/>'+dots+labels+'</svg>';
+    '<polygon points="'+pts.join(" ")+'" fill="rgba(30,122,69,.22)" stroke="#1E7A45" stroke-width="3" stroke-linejoin="round"/>'+dots+labels+'</svg>';
 }
 function meter(l,r,v){return '<div class="mtr"><div class="lab"><span>'+l+'</span><span>'+r+'</span></div><div class="track"><i style="left:'+v+'%"></i></div></div>'}
 var PLACE={city:"duże miasto",town:"małe miasto",village:"wieś"},WHEN={am:"rano",day:"w dzień",pm:"wieczorem",any:"różnie"};

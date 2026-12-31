@@ -1,6 +1,6 @@
 /* Misja Dnia: gra (misje dzienne, tryb testera, mapa, dowody, punkty, dziennik) */
 "use strict";
-var APP_VER="2.0 (31.12)";
+var APP_VER="2.1 (31.12)";
 var BASE=null;
 var SWAPS=3; /* wymiany misji na dzień i tydzień */
 var START_N=5; /* tyle pierwszych misji to krótkie misje startowe */
@@ -322,15 +322,22 @@ R.weekpick=function(){
 };
 
 /* ---------- ekran: Dziś ---------- */
+/* tydzień jako szlak: znak w kolorze najtrudniejszej misji dnia */
+function weekStrip(){var mon=mondayKey(),t=dkey(),best={},L=(D.g.log||[]);
+  L.forEach(function(l){if(l.kara||l.pam||l.day<mon)return;if(!best[l.day]||LVORD.indexOf(l.lvl)>LVORD.indexOf(best[l.day]))best[l.day]=l.lvl});
+  var C={E:"var(--green)",N:"var(--blue)",H:"var(--red)",X:"#111"},h="";
+  ["pn","wt","śr","cz","pt","sb","nd"].forEach(function(n,i){var x=new Date(mon+"T12:00:00");x.setDate(x.getDate()+i);var k=dkey(x),b=best[k];
+    h+='<div class="'+(b?"on ":"")+(k===t?"now":"")+'"'+(b?' style="--c:'+C[b]+'"':'')+' aria-label="'+DNI[x.getDay()]+(b?", zaliczone":"")+'">'+n+'<i></i></div>'});
+  return '<div class="week">'+h+'</div>'}
 R.today=function(){
   if(!BASE)return '<div class="page"><h2>Ładuję misje…</h2><p class="lead">Potrzebny jest internet przy pierwszym uruchomieniu.</p></div>'+nav();
   if(needWeek()){setTimeout(function(){go("weekpick",false)});return ""}
   if(newsDue()){setTimeout(function(){go("news",false)});return ""}
   ensureDay();cleanAct();
   var d=now(),lvl=totalLevel(D.g.xp),m=D.g.week.mode;
-  var h='<div class="dayhead"><div><div class="small">'+DNI[d.getDay()]+', '+fmtDate(d)+(D.g.offset?' <span class="tag">🧪 +'+D.g.offset+' dni</span>':'')+'</div><h2 style="margin:2px 0">Misja dnia</h2></div>'+
-    '<div class="xpbox"><b>'+D.g.xp+'</b> XP<br><span>poziom '+lvl+' · 🔥 '+D.g.streak+'</span></div></div>';
-  h+='<div class="modebar">Tryb tygodnia: <b>'+LV[m].mode+'</b>'+(m!=="E"?' <button class="mini" data-a="lowermenu">obniż ▾</button>':'')+'</div>';
+  var h='<div class="trail"><div class="dayhead"><div><div class="small">'+DNI[d.getDay()]+', '+fmtDate(d)+(D.g.offset?' <span class="tag">🧪 +'+D.g.offset+' dni</span>':'')+'</div><h2>Misja dnia</h2></div>'+
+    '<div class="xpbox"><b>'+D.g.xp+'</b> XP<br><span>poziom '+lvl+', seria '+D.g.streak+' 🔥</span></div></div>'+weekStrip()+'</div>';
+  h+='<div class="modebar">Tryb tygodnia: <b>'+LV[m].mode+'</b>'+(m!=="E"?' <button class="mini" data-a="lowermenu">Obniż</button>':'')+'</div>';
   if(S.lowerOpen){h+='<div class="chips" style="margin:-4px 0 12px">'+LVORD.slice(0,LVORD.indexOf(m)).map(function(c){return '<button class="chip" data-a="lower" data-v="'+c+'">'+LV[c].mode+'</button>'}).join("")+'</div><p class="small">Po obniżeniu nie da się wrócić wyżej do poniedziałku. Zdobyte punkty zostają.</p>'}
   if(D.g.tester)h+='<div class="tester">🧪 <b>Tryb testera:</b> po jednej misji z każdego poziomu. Wybierz dowolną.</div>';
   var c00=D.g.day.cands[0];
@@ -340,16 +347,15 @@ R.today=function(){
   D.g.day.cands.forEach(function(cd,ix){
     if(!cd.mid){h+='<div class="mcard empty">'+lvlBadge(cd.want)+' <span class="small">Brak misji na tym poziomie dla twojego profilu.</span></div>';return}
     var I=inst(cd.mid,cd.v);if(!I)return;var done=isDone(I);
-    h+='<div class="mcard '+I.lvl+(done?" done":"")+'" data-a="open" data-v="'+ix+'">'+
-      '<div class="mtop"><span class="kat">'+KAT[I.e.kat]+'</span>'+(D.g.tester&&cd.want!==I.lvl?lvlBadge(I.lvl):lvlBadge(I.lvl))+'</div>'+
-      (I.hero?'<div class="herotag">⚔️ HERO · punkty ×2</div>':'')+
+    h+='<div class="signwrap"><button class="sign'+(done?" done":"")+'" data-a="open" data-v="'+ix+'">'+
+      '<div class="mtop">'+lvlBadge(I.hero?"X":I.lvl)+'<span class="kat">'+KAT[I.e.kat]+'</span></div>'+
       '<div class="mt">'+missionText(I)+'</div>'+
-      '<div class="meta">⏱️ '+(I.e.mapa?mapTime(I.e,I.i,I):czasI(I)+" min")+' · '+I.e.dowod.map(function(x){return DOWOD[x]}).join(", ")+'</div>'+
-      (done?'<div class="donebadge">✓ Zaliczona</div>':'')+
-      (D.g.tester?'<div class="rowbtn"><button class="mini" data-a="reroll" data-v="'+ix+'">🎲 Losuj inną</button></div>':'')+'</div>';
+      '<div class="meta">'+(I.e.mapa?mapTime(I.e,I.i,I):czasI(I)+" min")+(I.hero?', punkty ×2':'')+'</div>'+
+      (done?'<div class="donebadge">✓ Zaliczona</div>':'')+'</button></div>'+
+      (D.g.tester?'<div class="rowbtn" style="margin:-4px 0 14px"><button class="mini" data-a="reroll" data-v="'+ix+'">🎲 Losuj inną</button></div>':'');
   });
   if(!D.g.tester){var c0=D.g.day.cands[0];var I0=c0&&c0.mid&&inst(c0.mid,c0.v);
-    if(I0&&!isDone(I0))h+=D.g.day.swaps<SWAPS?'<button class="btn ghost" data-a="swap">🔄 Wymień misję (zostało '+(SWAPS-D.g.day.swaps)+')</button>':'<p class="small center">Dzisiejsze wymiany już wykorzystane. Spróbuj tej, może cię zaskoczy!</p>';
+    if(I0&&!isDone(I0))h+='<button class="btn main" data-a="open" data-v="0">Biorę się za to</button>'+(D.g.day.swaps<SWAPS?'<button class="btn link" data-a="swap">🔄 Wymień misję (zostało '+(SWAPS-D.g.day.swaps)+')</button>':'<p class="small center">Dzisiejsze wymiany już wykorzystane. Spróbuj tej, może cię zaskoczy!</p>');
     if(I0&&isDone(I0))h+='<p class="center">Na dziś wszystko. Wracaj jutro po nową misję! 🌙</p>'}
   ensureWeekly();var wk=D.g.week.wk;
   if(wk&&wk.mid){var saveMix=S.mix;S.mix="w";var IW=curInst();S.mix=saveMix;
