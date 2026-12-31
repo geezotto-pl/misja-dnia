@@ -1,6 +1,6 @@
 /* Misja Dnia: gra (misje dzienne, tryb testera, mapa, dowody, punkty, dziennik) */
 "use strict";
-var APP_VER="2.2 (31.12)";
+var APP_VER="2.3 (31.12)";
 var BASE=null;
 var SWAPS=3; /* wymiany misji na dzień i tydzień */
 var START_N=5; /* tyle pierwszych misji to krótkie misje startowe */
@@ -509,7 +509,7 @@ R.settings=function(){
   var h=head()+'<h2>Ustawienia</h2>';
   h+='<div class="sec" style="margin-top:0">'+
   OPTK.map(function(o){return '<span class="lbl">'+o.em+' Misje „'+o.n+'”</span>'+prefChips(o.k)}).join("")+
-  consentBox()+(D.uid?'<p class="small">Twój kod: <b>'+esc(String(D.nick||"").trim()+"#"+D.uid)+'</b>. Przyda się, gdy poprosisz o usunięcie wyników.</p>':'')+
+  consentBox()+(D.uid?'<p class="small">Twój kod: <b>'+esc(String(D.nick||"").trim()+"#"+D.uid)+'</b>. Podaj go, jeśli piszesz do Maćka w sprawie wyników.</p>':'')+deleteBox()+
   '<span class="lbl">📅 Codzienne przypomnienie</span>'+calButtons()+
   ((D.g.tester||D.g.dev)?'<button class="opt'+(D.g.tester?" on":"")+'" data-a="tester"><span class="em">🧪</span><span><b>Tryb testera '+(D.g.tester?"✓":"")+'</b><span class="s">Misje z kilku poziomów naraz, podgląd bazy, przeskakiwanie dni</span></span></button>':'')+
   (D.g.tester?'<div class="box"><b>🧪 Udawana lokalizacja</b><p class="small">Misje z mapą wystartują z wpisanego miejsca zamiast z GPS. Działa tylko w trybie testera.</p>'+
@@ -581,6 +581,13 @@ var FE={typ:"444640920",nick:"1810944420",misja:"1399195604",poziom:"1083940506"
 function report(typ,o){if(D.shareOff)return;D.uid=D.uid||Math.random().toString(36).slice(2,6);
   var row={typ:typ,nick:String(D.nick||"?").trim()+"#"+D.uid,misja:o.misja||"",poziom:o.poziom||"",ocena:o.ocena||"",szcz:JSON.stringify(o.d||{})};
   D.outbox=(D.outbox||[]).concat([row]).slice(-200);save();flushOut()}
+/* wysyłane także bez zgody na wyniki: tylko to, o co ktoś sam prosi */
+function reportAlways(typ,o){var off=D.shareOff;D.shareOff=false;try{report(typ,o)}finally{D.shareOff=off;save()}}
+function askDelete(){if(!S.delArmed){S.delArmed=true;render();setTimeout(function(){S.delArmed=false;if(S.step==="settings")render()},5000);return}
+  S.delArmed=false;D.shareOff=true;delete D.consent;D.outbox=[];D.profSent=false;D.delReq=dkey(new Date());
+  reportAlways("USUŃ DANE",{misja:"prośba o usunięcie wyników",ocena:"DO ZROBIENIA",d:{wersja:APP_VER}});render();toast("Prośba zapisana. Wysyłanie wyników wyłączone")}
+function deleteBox(){if(D.delReq)return '<div class="note">🗑️ Prośba o usunięcie wyników z '+fmtDate(new Date(D.delReq+"T12:00:00"))+' przekazana Maćkowi. Gra na telefonie zostaje.</div>';
+  return D.profSent?'<button class="btn link" onclick="askDelete()">'+(S.delArmed?"Na pewno? Stuknij jeszcze raz":"🗑️ Poproś o usunięcie moich wyników")+'</button>':''}
 var _flushing=false;
 function flushOut(){if(_flushing||!D.outbox||!D.outbox.length||navigator.onLine===false)return;_flushing=true;var row=D.outbox[0],b=new URLSearchParams();
   for(var k in FE)b.append("entry."+FE[k],row[k]);

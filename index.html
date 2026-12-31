@@ -770,7 +770,7 @@ function share(){
   else toast("Nie mogę udostępnić na tym urządzeniu");
 }
 function setShare(on){D.shareOff=!on;if(on)D.consent={v:1,day:new Date().toISOString().slice(0,10)};else{delete D.consent;D.outbox=[]}save();
-  if(on&&D.g&&!D.profSent&&window.sendProfile)sendProfile();render()}
+  if(D.g){if(on)delete D.delReq;if(on||D.profSent)reportAlways("zgoda",{ocena:on?"udzielona":"WYCOFANA",d:{wersja:APP_VER}});if(on&&!D.profSent)sendProfile()}render()}
 function consentBox(){var on=!D.shareOff;
   return '<div class="consent"><button role="checkbox" aria-checked="'+on+'" onclick="setShare('+(!on)+')"><i>'+(on?"✕":"")+'</i><b>Wysyłaj moje wyniki</b></button>'+
     '<p>To dla mnie, Maćka, autora apki. Pomaga mi ją usprawniać. Bez zdjęć i lokalizacji.</p><a href="polityka.html">Co dokładnie wysyłam? Polityka prywatności</a></div>'}
