@@ -1,6 +1,6 @@
 /* Misja Dnia: gra (misje dzienne, tryb testera, mapa, dowody, punkty, dziennik) */
 "use strict";
-var APP_VER="2.1 (31.12)";
+var APP_VER="2.2 (31.12)";
 var BASE=null;
 var SWAPS=3; /* wymiany misji na dzień i tydzień */
 var START_N=5; /* tyle pierwszych misji to krótkie misje startowe */
@@ -142,7 +142,7 @@ function fmtKm(m){return m<1000?Math.round(m/10)*10+" m":(Math.round(m/100)/10).
 function getPos(){return new Promise(function(res,rej){if(!navigator.geolocation)return rej(new Error("Brak GPS w tym urządzeniu"));
   navigator.geolocation.getCurrentPosition(function(p){res({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy})},function(e){rej(new Error(e.code===1?"Brak zgody na lokalizację. Włącz ją w ustawieniach przeglądarki.":"Nie udało się ustalić lokalizacji. Spróbuj na zewnątrz."))},{enableHighAccuracy:true,timeout:20000,maximumAge:30000})})}
 function getStart(){if(D.g.tester&&D.g.fake)return Promise.resolve({lat:D.g.fake.lat,lon:D.g.fake.lon});if(D.g.useHome&&D.g.home)return Promise.resolve(D.g.home);return getPos().catch(function(err){if(D.g.home)return D.g.home;throw err})}
-var OVERPASS=[["de","https://overpass-api.de/api/interpreter"],["coffee","https://overpass.private.coffee/api/interpreter"],["kumi","https://overpass.kumi.systems/api/interpreter"],["mailru","https://maps.mail.ru/osm/tools/overpass/api/interpreter"]];
+var OVERPASS=[["de","https://overpass-api.de/api/interpreter"],["coffee","https://overpass.private.coffee/api/interpreter"],["kumi","https://overpass.kumi.systems/api/interpreter"]];
 var MAPDIAG=[];
 function diag(t){MAPDIAG.unshift(new Date().toLocaleTimeString("pl-PL")+" "+t);MAPDIAG=MAPDIAG.slice(0,12)}
 function fetchT(url,opt,ms){var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){ctl&&ctl.abort()},ms);opt=opt||{};if(ctl)opt.signal=ctl.signal;
@@ -479,7 +479,7 @@ function finishMission(){
   D.g.log.unshift({day:dkey(),mid:I.mid,v:I.v,key:I.key,weekly:!!I.weekly,text:(I.weekly?"📅 Misja tygodnia"+(I.n>1?" (ukończona, "+I.n+"/"+I.n+")":"")+": ":"")+missionText(I).replace(/<[^>]+>/g,""),kat:I.e.kat,lvl:I.hero?"X":I.lvl,xp:xp,rate:S.rate,like:S.like||null,note:A.note||"",photos:A.photos.slice(),place:A.target?A.target.name:null,tester:D.g.tester});
   if(I.weekly){D.g.week.wk.steps.push({day:dkey(),note:A.note||"",photos:A.photos.slice()});D.g.week.wk.done=true}else D.g.day.done.push(I.key);
   if(I.e.kat==="siebie"&&S.selfAns)D.selfPref=S.selfAns;
-  report((I.weekly?"tydzien-misja":"misja")+(D.g.tester?"-test":""),{misja:I.mid+(I.v!=="b"?"/"+I.v:""),poziom:LV[I.lvl].n+(I.hero?" + Hero":""),ocena:S.rate,d:{like:S.like||null,xp:xp,trudnosc:r1(I.eff),tryb:D.g.week.mode,hero:I.hero,kat:I.e.kat,dlaSiebie:I.e.kat==="siebie"?(S.selfAns||null):undefined,dzien:D.g.day.key,seria:D.g.streak,cel:A.target?A.target.name:null,notatka:S.sendNote&&A.note?A.note:null,strefy:D.comfort,wersja:APP_VER}});
+  report((I.weekly?"tydzien-misja":"misja")+(D.g.tester?"-test":""),{misja:I.mid+(I.v!=="b"?"/"+I.v:""),poziom:LV[I.lvl].n+(I.hero?" + Hero":""),ocena:S.rate,d:{like:S.like||null,xp:xp,trudnosc:r1(I.eff),tryb:D.g.week.mode,hero:I.hero,kat:I.e.kat,dlaSiebie:I.e.kat==="siebie"?(S.selfAns||null):undefined,dzien:D.g.day.key,seria:D.g.streak,notatka:S.sendNote&&A.note?A.note:null,strefy:D.comfort,wersja:APP_VER}});
   S.rate=null;S.like=null;S.selfAns=null;S.sendNote=false;save();S.hist=[];go("today",false);
   toast("+"+xp+" XP 🎉"+(D.g.streak>1?"  Seria: "+D.g.streak+" dni":""));
 }
@@ -509,7 +509,7 @@ R.settings=function(){
   var h=head()+'<h2>Ustawienia</h2>';
   h+='<div class="sec" style="margin-top:0">'+
   OPTK.map(function(o){return '<span class="lbl">'+o.em+' Misje „'+o.n+'”</span>'+prefChips(o.k)}).join("")+
-  '<button class="opt'+(!D.shareOff?" on":"")+'" data-a="share"><span class="em">📤</span><span><b>Wysyłaj wyniki testów '+(!D.shareOff?"✓":"")+'</b><span class="s">Imię, wiek, typ okolicy, strefy komfortu, cele, misje, oceny i punkty trafiają do Maćka, autora aplikacji. Bez zdjęć i lokalizacji. Notatka tylko, gdy zaznaczysz to przy ocenie.</span></span></button>'+
+  consentBox()+(D.uid?'<p class="small">Twój kod: <b>'+esc(String(D.nick||"").trim()+"#"+D.uid)+'</b>. Przyda się, gdy poprosisz o usunięcie wyników.</p>':'')+
   '<span class="lbl">📅 Codzienne przypomnienie</span>'+calButtons()+
   ((D.g.tester||D.g.dev)?'<button class="opt'+(D.g.tester?" on":"")+'" data-a="tester"><span class="em">🧪</span><span><b>Tryb testera '+(D.g.tester?"✓":"")+'</b><span class="s">Misje z kilku poziomów naraz, podgląd bazy, przeskakiwanie dni</span></span></button>':'')+
   (D.g.tester?'<div class="box"><b>🧪 Udawana lokalizacja</b><p class="small">Misje z mapą wystartują z wpisanego miejsca zamiast z GPS. Działa tylko w trybie testera.</p>'+
@@ -586,7 +586,7 @@ function flushOut(){if(_flushing||!D.outbox||!D.outbox.length||navigator.onLine=
   for(var k in FE)b.append("entry."+FE[k],row[k]);
   fetch(FORM,{method:"POST",mode:"no-cors",body:b}).then(function(){_flushing=false;D.outbox.shift();save();if(D.outbox.length)setTimeout(flushOut,700)}).catch(function(){_flushing=false})}
 window.addEventListener("online",flushOut);
-function sendProfile(){var c=comfort(),cl=charClass(),ax=axisVals();D.profSent=true;
+function sendProfile(){var c=comfort(),cl=charClass(),ax=axisVals();if(D.shareOff)return;D.profSent=true;
   report("profil",{misja:"",poziom:cl.name,ocena:D.rating?D.rating+"/5":"",d:{sciezka:D.knowType==="yes"?(D.path==="quick"?"szybki start":"typ + scenki"):"pytania + scenki",typ:D.type&&D.knowType==="yes"?D.type.EI+D.type.SN+D.type.TF+D.type.JP+(D.type.AT?"-"+D.type.AT:""):null,
     strefy:c,introwersja:Math.round(ax.intro),spontan:Math.round(ax.spontan),nowosc:Math.round(ax.nowosc),cele:D.goals,dlaSiebie:D.selfPref||null,wiek:D.age,miejsce:D.place,czas:D.time,pora:D.when,komunikacja:hasTransit(),uwagi:D.comment||null,forma:D.form,wersja:APP_VER}})}
 /* ---------- przypomnienie w kalendarzu ---------- */
@@ -616,7 +616,7 @@ function migrateAdvent(){if(!D.g||!D.adv)return;var dn=D.adv.done||{};
   D.g.log=D.g.log.map(function(l,i){return[l,i]}).sort(function(p,q){return p[0].day<q[0].day?1:p[0].day>q[0].day?-1:p[1]-q[1]}).map(function(p){return p[0]});
   delete D.adv;save()}
 /* ---------- ekran: nowości po aktualizacji (raz na każdą nowość) ---------- */
-var NEWS_ID="wersja-21";
+var NEWS_ID="wersja-22";
 function prefChips(k){var cur=katPref(k);return '<div class="chips">'+[["more","Częściej"],["some","Czasem"],["no","Nie pokazuj"]].map(function(o){return '<button class="chip'+(cur===o[0]?" on":"")+'" data-a="katpref" data-v="'+k+':'+o[0]+'">'+o[1]+'</button>'}).join("")+'</div>'}
 function pendingNews(){if(!D.g||!D.g.introDone)return null;return (D.news||[]).indexOf(NEWS_ID)<0?NEWS_ID:null}
 function newsDue(){return !!pendingNews()}
@@ -627,7 +627,7 @@ R.news=function(){var n=playedN(),st=isStarter();
     '<p>🎲 <b>Dużo nowych misji.</b> W losowaniu jest ich teraz ponad 230.</p>'+
     '<p>🗺️ <b>Spacery na miarę.</b> Misje z mapą trzymają się czasu, który masz na misję.</p>'+
     '<p>🥾 <b>Nowy wygląd.</b> Kolor szlaku mówi, jak trudna jest misja: zielony to łatwa, niebieski normalna, czerwony trudna, a czarny Hero.</p>'+
-    '<p>⚙️ <b>Ustawienia</b> mają własny ekran. Wejdziesz do nich z zakładki Postać.</p></div>'+
+    '<p>⚙️ <b>Ustawienia</b> mają własny ekran. Wejdziesz do nich z zakładki Postać.</p></div>'+consentBox()+
     '</div>'+bar("Do misji 🧭",false,"ACT.newsdone('"+NEWS_ID+"')");
 };
 /* ---------- akcje ---------- */
@@ -678,8 +678,7 @@ var ACT={
     S.heroArm=false;var I=curInst(),A=actOf(I);A.hero=true;A.target=null;A.timer=null;A.knownN=0;var I2=inst(I.mid,I.v);
     if(!D.g.tester){D.g.day.hero=I.key;D.g.day.heroXP=Math.round(10*Math.min(I2.eff,3*I2.i)*2)}else D.g.day.heroTester=true;
     report("hero",{misja:I.mid,poziom:LV[I.lvl].n+" + Hero",d:{dzien:D.g.day.key}});save();render();toast("⚔️ Misja podbita do Hero!")},
-  share:function(){D.shareOff=!D.shareOff;save();render()},
-  ver:function(){S.verTaps=(S.verTaps||0)+1;if(S.verTaps>=5){S.verTaps=0;D.g.dev=true;save();render();toast("🧪 Odblokowano tryb testera w ustawieniach")}},
+    ver:function(){S.verTaps=(S.verTaps||0)+1;if(S.verTaps>=5){S.verTaps=0;D.g.dev=true;save();render();toast("🧪 Odblokowano tryb testera w ustawieniach")}},
   intro:function(v){if(v==="end"){D.g.introDone=true;save();S.hist=[];go("today",false);return}S.introStep=+v;render();window.scrollTo(0,0)},
   transit:function(v){D.transit=v;if(D.g.day&&!D.g.day.done.length)D.g.day=null;save();render()},
   sug:function(v){var p=v.split(":");S.sug[p[0]]=S.sug[p[0]]===p[1]?"":p[1];render()},

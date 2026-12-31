@@ -223,7 +223,10 @@ h1{font-size:46px;color:var(--forest)}h2{font-size:31px}.sec h3{font-size:25px}.
 .lvl:before,.blaze{content:"";flex:none;width:18px;height:18px;border:1px solid #9FAEA4;border-radius:2px;--c:var(--green);background:linear-gradient(#fff 0 33.3%,var(--c) 33.3% 66.7%,#fff 66.7%)}
 .lvl.N:before,.blaze.N{--c:var(--blue)}.lvl.H:before,.blaze.H{--c:var(--red)}.lvl.X:before,.blaze.X{--c:#111}
 .lvl.N,.lvl.H,.lvl.X{background:none}
-.chips+.opt{margin-top:18px}
+.consent{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;margin:18px 0 0}
+.consent button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0;border:none;background:none;font:inherit;font-size:19px;color:var(--ink);text-align:left;cursor:pointer}
+.consent i{flex:none;width:30px;height:30px;border:2px solid var(--forest);border-radius:6px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:22px;line-height:1;color:var(--forest)}
+.consent p{margin:6px 0 8px;font-size:16px;color:var(--ink2)}.consent a{color:var(--blue);font-size:16px;display:inline-block;padding:6px 0}
 /* nagłówek dnia */
 .trail{margin:-16px -18px 16px;padding:calc(16px + env(safe-area-inset-top)) 18px 18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='220' fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.5'%3E%3Cpath d='M-20 170C60 120 90 190 170 150S300 60 420 110M-20 140C50 90 100 160 170 118S300 25 420 75M-20 110C40 60 110 125 170 85S290-5 420 40M-20 200C70 155 90 215 180 182S310 95 420 145M250 185c30-25 80-25 100 0s-10 45-50 45-75-25-50-45zM275 192c18-12 45-12 55 0s-5 25-27 25-42-14-28-25z'/%3E%3C/svg%3E") center/cover,var(--forest);color:#fff}
 .trail h2{margin:0;font-size:34px}.trail .small{color:#CFE0D5}.trail .dayhead{margin:0}.trail .xpbox,.trail .xpbox b{color:#fff}.trail .xpbox b{font-size:26px}
@@ -332,6 +335,7 @@ var AVCATS=[
 
 /* ====== Stan ====== */
 var D=load()||{};
+if(!D.g&&D.shareOff===undefined)D.shareOff=true; /* wyniki wysyłamy dopiero po zaznaczeniu zgody */
 var S={step:null,hist:[],avcat:"hair",resetArmed:false,editScenes:false};
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("Za mało miejsca w telefonie, by zapisać zdjęcie")}}
@@ -740,7 +744,7 @@ R.card=function(){
   ms.map(function(x){var o=level(effDiff(x.m,avg));
     return '<div class="mission '+x.l.c+'"><div class="t">'+gtxt(x.m.t)+'</div><span class="lvl '+x.l.c+'">Dla ciebie: '+x.l.n+'</span>'+
     (o.c!==x.l.c?'<div class="cmp">Dla przeciętnej osoby byłaby: '+o.n.toLowerCase()+'</div>':'')+'</div>'}).join("")+'</div>';
-  if(S.step==="card")h+='<div style="height:16px"></div><button class="opt'+(!D.shareOff?" on":"")+'" onclick="D.shareOff=!D.shareOff;save();render()"><span class="em">📤</span><span><b>Pomagam w testach '+(!D.shareOff?"✓":"")+'</b><span class="s">Imię, wiek, typ okolicy, strefy komfortu, cele, misje, oceny i punkty trafiają do Maćka, autora aplikacji. Bez zdjęć i lokalizacji. Notatka tylko, gdy zaznaczysz to przy ocenie. Stuknij, żeby wyłączyć.</span></span></button><div style="height:12px"></div><button class="btn main" onclick="startGame()">🚀 Zaczynam grę</button>';
+  if(S.step==="card")h+='<div style="height:16px"></div>'+consentBox()+'<div style="height:12px"></div><button class="btn main" onclick="startGame()">🚀 Zaczynam grę</button>';
   if(!D.g)h+='<hr class="sep"><div class="sec"><h3>Czy to ty?</h3><p class="small">Oceń, jak bardzo karta do ciebie pasuje. To bardzo pomoże w testach.</p>'+
   '<div class="rate">'+["😕","🙁","😐","🙂","🤩"].map(function(e,i){return '<button class="'+(D.rating===i+1?"on":"")+'" onclick="D.rating='+(i+1)+';save();render()">'+e+'</button>'}).join("")+'</div>'+
   '<textarea id="cm" rows="3" placeholder="Co się zgadza, a co nie? (opcjonalnie)" oninput="D.comment=this.value;save()">'+esc(D.comment||"")+'</textarea>'+
@@ -765,8 +769,13 @@ function share(){
   else if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){toast("Skopiowano. Wklej w wiadomości")})}
   else toast("Nie mogę udostępnić na tym urządzeniu");
 }
+function setShare(on){D.shareOff=!on;if(on)D.consent={v:1,day:new Date().toISOString().slice(0,10)};else{delete D.consent;D.outbox=[]}save();
+  if(on&&D.g&&!D.profSent&&window.sendProfile)sendProfile();render()}
+function consentBox(){var on=!D.shareOff;
+  return '<div class="consent"><button role="checkbox" aria-checked="'+on+'" onclick="setShare('+(!on)+')"><i>'+(on?"✕":"")+'</i><b>Wysyłaj moje wyniki</b></button>'+
+    '<p>To dla mnie, Maćka, autora apki. Pomaga mi ją usprawniać. Bez zdjęć i lokalizacji.</p><a href="polityka.html">Co dokładnie wysyłam? Polityka prywatności</a></div>'}
 function resetAll(){if(!S.resetArmed){S.resetArmed=true;render();setTimeout(function(){S.resetArmed=false;if(S.step==="card"||S.step==="settings")render()},4000);return}
-  try{localStorage.removeItem(KEY)}catch(e){}try{indexedDB.deleteDatabase("misja-dnia")}catch(e){}D={};S.hist=[];S.resetArmed=false;go("welcome",false)}
+  try{localStorage.removeItem(KEY)}catch(e){}try{indexedDB.deleteDatabase("misja-dnia")}catch(e){}D={shareOff:true};S.hist=[];S.resetArmed=false;go("welcome",false)}
 function startNew(){go("name")}
 
 /* ====== Edycja stref komfortu ====== */
