@@ -129,6 +129,8 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .hidden{display:none!important}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .iosbox{text-align:left;background:#EEF3F8;border:2px solid var(--blue);border-radius:14px;padding:12px 14px;margin:14px 0}.iosbox ol{margin:8px 0;padding-left:22px}.iosbox li{margin:4px 0}
+.startbox{background:#F3F7EE;border:1px solid #CFDDBF;border-radius:14px;padding:10px 14px;margin:0 0 12px}.sbar{display:flex;gap:6px;margin-top:8px}.sbar i{flex:1;height:8px;border-radius:8px;background:#DDE6D2}.sbar i.on{background:var(--green)}
+.herobox summary{cursor:pointer}
 .sep{border:none;border-top:2px dotted var(--line);margin:22px 0}
 /* ===== gra ===== */
 body.withnav #app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -143,12 +145,8 @@ body.withnav #app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .tester{background:#EEF3F8;border:1px dashed var(--blue);color:var(--blue);border-radius:12px;padding:10px 12px;font-size:15px;margin-bottom:12px}
 .mcard{background:#fff;border:2px solid var(--line);border-left:7px solid var(--green);border-radius:14px;padding:14px;margin:12px 0;cursor:pointer;position:relative;box-shadow:0 2px 0 var(--line)}
 .mcard.N{border-left-color:var(--gold)}.mcard.H{border-left-color:var(--red)}.mcard.X{border-left-color:#5b2a86}
-.mcard.adv{border-left-color:#2E6B3F;background:#F4F8EF}.mcard.done{opacity:.6}
-.advgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.advtile{aspect-ratio:1;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink2);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;opacity:.55}
-.advtile b{font-family:var(--hand);font-size:24px}.advtile span{font-size:20px}
-.advtile.op{opacity:1;border-color:#2E6B3F;color:var(--ink);background:#F4F8EF}.advtile.dn{opacity:1;border-color:var(--gold);color:var(--ink)}
-.advtile:disabled{cursor:default}.mcard.empty{cursor:default;border-left-color:var(--line)}
+.mcard.done{opacity:.6}
+.mcard.empty{cursor:default;border-left-color:var(--line)}
 .mtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .kat{font-size:13px;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
 .mt{font-weight:600;font-size:19px;line-height:1.35}
@@ -419,7 +417,7 @@ R.welcome=function(){
   '<div class="welcome-art"><img src="icon-192.png" width="120" height="120" alt=""></div>'+
   '<h1>Misja Dnia</h1>'+
   '<p class="lead">Codziennie jedno małe zadanie, które wyciąga cię z rutyny. Dopasowane do tego, kim jesteś.</p>'+
-  '<p class="small">Najpierw stworzymy twoją kartę podróżnika. To zajmie 1–4 minuty i zostaje tylko na twoim telefonie.</p>'+
+  '<p class="small">Najpierw stworzymy twoją kartę podróżnika. To zajmie 1–4 minuty.</p>'+
   installIntro()+
   '</div>'+(isStandalone()?bar("Zaczynamy ✍️",false,"startNew()"):'<div class="bar"><div class="in"><button class="btn ghost" style="background:var(--paper2)" onclick="startNew()">'+(inAppName()||isIOS()?"Zacznij mimo to tutaj":"Zacznij w przeglądarce")+'</button></div></div>');
 };
@@ -548,13 +546,11 @@ R.limits=function(){
   '</div>'+bar("Dalej");
 };
 R.perms=function(){
-  var p=D.perm||(D.perm={loc:true,notif:true,hour:"8"});
-  function sw(k,em,t,s){return '<button class="opt'+(p[k]?" on":"")+'" onclick="D.perm.'+k+'=!D.perm.'+k+';save();render()"><span class="em">'+em+'</span><span><b>'+t+' '+(p[k]?"✓":"")+'</b><span class="s">'+s+'</span></span></button>'}
-  return head()+'<div class="page"><h2>Zgody</h2><p class="lead">Możesz je zmienić w każdej chwili.</p><div class="opts">'+
-  sw("loc","📍","Lokalizacja przy misjach","Tylko w trakcie misji spacerowych, nigdy w tle.")+
-  sw("notif","🔔","Poranne przypomnienie","Jedna wiadomość z misją dnia.")+
-  '</div>'+(p.notif?'<span class="lbl">O której?</span>'+'<div class="chips">'+["6","7","8","9","10"].map(function(h){return '<button class="chip'+(p.hour===h?" on":"")+'" onclick="D.perm.hour=\''+h+'\';save();render()">'+h+':00</button>'}).join("")+'</div>':"")+
-  '<div class="note">W tej wersji testowej nic nie jest jeszcze pobierane ani wysyłane. Zapisujemy tylko twój wybór.</div>'+
+  var p=D.perm||(D.perm={hour:"8"});
+  return head()+'<div class="page"><h2>Twoja pora na misję</h2><p class="lead">O której najlepiej o niej przypomnieć?</p>'+
+  '<div class="chips">'+["6","7","8","9","10","12","17","19"].map(function(h){return '<button class="chip'+(p.hour===h?" on":"")+'" onclick="D.perm.hour=\''+h+'\';save();render()">'+h+':00</button>'}).join("")+'</div>'+
+  '<div class="note">Aplikacja nie wysyła jeszcze własnych powiadomień. Za chwilę dodasz przypomnienie do swojego kalendarza jednym stuknięciem.</div>'+
+  '<p class="small">📍 O lokalizację zapytamy dopiero przy misji z mapą. Nigdy w tle.</p>'+
   '</div>'+bar("Dalej");
 };
 /* ====== Awatar ====== */
@@ -676,8 +672,8 @@ R.card=function(){
   ms.map(function(x){var o=level(effDiff(x.m,avg));
     return '<div class="mission '+x.l.c+'"><div class="t">'+gtxt(x.m.t)+'</div><span class="lvl '+x.l.c+'">Dla ciebie: '+x.l.n+'</span>'+
     (o.c!==x.l.c?'<div class="cmp">Dla przeciętnej osoby byłaby: '+o.n.toLowerCase()+'</div>':'')+'</div>'}).join("")+'</div>';
-  if(S.step==="card")h+='<div style="height:16px"></div><button class="btn main" onclick="startGame()">🚀 Zaczynam grę</button>';
-  h+='<hr class="sep"><div class="sec"><h3>Czy to ty?</h3><p class="small">Oceń, jak bardzo karta do ciebie pasuje. To bardzo pomoże w testach.</p>'+
+  if(S.step==="card")h+='<div style="height:16px"></div><button class="opt'+(!D.shareOff?" on":"")+'" onclick="D.shareOff=!D.shareOff;save();render()"><span class="em">📤</span><span><b>Pomagam w testach '+(!D.shareOff?"✓":"")+'</b><span class="s">Imię, wiek, typ okolicy, strefy komfortu, cele, misje, oceny i punkty trafiają do arkusza Maćka. Bez zdjęć i lokalizacji. Notatka tylko, gdy zaznaczysz to przy ocenie. Stuknij, żeby wyłączyć.</span></span></button><div style="height:12px"></div><button class="btn main" onclick="startGame()">🚀 Zaczynam grę</button>';
+  if(!D.g)h+='<hr class="sep"><div class="sec"><h3>Czy to ty?</h3><p class="small">Oceń, jak bardzo karta do ciebie pasuje. To bardzo pomoże w testach.</p>'+
   '<div class="rate">'+["😕","🙁","😐","🙂","🤩"].map(function(e,i){return '<button class="'+(D.rating===i+1?"on":"")+'" onclick="D.rating='+(i+1)+';save();render()">'+e+'</button>'}).join("")+'</div>'+
   '<textarea id="cm" rows="3" placeholder="Co się zgadza, a co nie? (opcjonalnie)" oninput="D.comment=this.value;save()">'+esc(D.comment||"")+'</textarea>'+
   '<div style="height:10px"></div><button class="btn main" onclick="share()">📤 Wyślij opinię i kartę</button></div>';
@@ -701,7 +697,7 @@ function share(){
   else if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){toast("Skopiowano. Wklej w wiadomości")})}
   else toast("Nie mogę udostępnić na tym urządzeniu");
 }
-function resetAll(){if(!S.resetArmed){S.resetArmed=true;render();setTimeout(function(){S.resetArmed=false;if(S.step==="card"||S.step==="char")render()},4000);return}
+function resetAll(){if(!S.resetArmed){S.resetArmed=true;render();setTimeout(function(){S.resetArmed=false;if(S.step==="card"||S.step==="settings")render()},4000);return}
   try{localStorage.removeItem(KEY)}catch(e){}try{indexedDB.deleteDatabase("misja-dnia")}catch(e){}D={};S.hist=[];S.resetArmed=false;go("welcome",false)}
 function startNew(){go("name")}
 

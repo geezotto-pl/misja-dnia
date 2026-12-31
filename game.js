@@ -1,8 +1,10 @@
 /* Misja Dnia: gra (misje dzienne, tryb testera, mapa, dowody, punkty, dziennik) */
 "use strict";
-var APP_VER="26.11 01:30";
+var APP_VER="2.0 (31.12)";
 var BASE=null;
-var SWAPS=3; /* w czasie pierwszych testów 3 wymiany zamiast 1 */
+var SWAPS=3; /* wymiany misji na dzień i tydzień */
+var START_N=5; /* tyle pierwszych misji to krótkie misje startowe */
+var BACK_D=7; /* po tylu dniach przerwy pierwsza misja jest znowu krótka */
 var LV={E:{n:"Łatwa",mode:"Łatwy",mult:.8},N:{n:"Normalna",mode:"Normalny",mult:1},H:{n:"Trudna",mode:"Trudny",mult:1.25},X:{n:"Hero",mode:"Hero",mult:1.5}};
 var LVORD=["E","N","H","X"];
 var KAT={ludzie:"🗣️ Ludzie",relacje:"❤️ Relacje",ruch:"🥾 Ruch",telefon:"📵 Mniej telefonu",nauka:"📖 Umysł i nauka",kreat:"🎨 Kreatywność",okolica:"🧭 Przygoda i okolica",porzadek:"🧹 Porządek",natura:"🌳 Natura",dziwne:"🎲 Dziwne i zabawne",siebie:"🌿 Dla siebie"};
@@ -31,6 +33,7 @@ var DNI=["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sob
 /* ---------- warianty i poziomy ---------- */
 function hasTransit(){return D.transit?D.transit==="yes":D.place!=="village"}
 function allowed(e){
+  if(e.mies&&e.mies.indexOf(now().getMonth()+1)<0)return false;
   var w=e.wym||[],has=D.has||[],av=D.avoid||[];
   if(w.indexOf("rower")>=0&&has.indexOf("bike")<0)return false;
   if(w.indexOf("auto")>=0&&has.indexOf("car")<0)return false;
@@ -81,11 +84,12 @@ function startGame(){
   D.g=G0();D.news=[NEWS_ID];D.uid=D.uid||Math.random().toString(36).slice(2,6);save();sendProfile();S.hist=[];go("weekpick",false);
 }
 function recent(days){var k=dkey(),r={};(D.g.log||[]).forEach(function(l){if(daysBetween(l.day,k)<days)r[l.mid]=1});return r}
-function yesterdayKat(){var k=dkey(),L=D.g.log||[];for(var i=0;i<L.length;i++){var l=L[i];if(l.weekly||l.step||l.kara)continue;var d=daysBetween(l.day,k);if(d===1)return l.kat;if(d>1)return null}return null}
-function pickLevel(want,excl){selfRoll();
+function yesterdayKat(){var k=dkey(),L=D.g.log||[];for(var i=0;i<L.length;i++){var l=L[i];if(l.weekly||l.step||l.kara||l.pam)continue;var d=daysBetween(l.day,k);if(d===1)return l.kat;if(d>1)return null}return null}
+function pickLevel(want,excl,start){selfRoll();
   var c=comfort(),rec=recent(30),pool=[];
-  (BASE||[]).forEach(function(e){if(e.rytm!=="d"||!allowed(e)||rec[e.id]||excl[e.id]||(e.caly&&late())||selfSkip(e))return;
-    variants(e).forEach(function(vs){var x=effI(e,vs.i,c);if(lvlOf(x)===want)pool.push({mid:e.id,v:vs.v,eff:x,kat:e.kat})})});
+  (BASE||[]).forEach(function(e){if(e.rytm!=="d"||!allowed(e)||rec[e.id]||excl[e.id]||(e.caly&&late())||selfSkip(e)||(start&&!e.start))return;
+    variants(e).forEach(function(vs){if(start&&vs.v!=="b")return;if(!mapFits(e,vs.i))return;var x=effI(e,vs.i,c);if(start||lvlOf(x)===want)pool.push({mid:e.id,v:vs.v,eff:x,kat:e.kat})})});
+  if(!pool.length&&start)return pickLevel(want,excl);
   if(!pool.length&&want==="X"){var ph=pickLevel("H",excl);if(ph)ph.want="X";return ph}
   if(!pool.length)return null;
   var GL=goalsX();
@@ -93,8 +97,16 @@ function pickLevel(want,excl){selfRoll();
   var yk=yesterdayKat();if(yk&&GL.indexOf(yk)<0){var nk=pool.filter(function(p){return p.kat!==yk});if(nk.length)pool=nk}
   if(GL.length&&Math.random()<.6){var g=pool.filter(function(p){return GL.indexOf(p.kat)>=0});if(g.length)pool=g}
   // preferuj misje bez wariantów zastępczych tej samej misji
-  var p=pool[Math.floor(Math.random()*pool.length)];return{mid:p.mid,v:p.v,want:want};
+  var p=pool[Math.floor(Math.random()*pool.length)];return{mid:p.mid,v:p.v,want:want,start:!!start};
 }
+/* zaliczone misje (bez kar, kroków i pamiątek) */
+function realLog(){return (D.g.log||[]).filter(function(l){return !l.kara&&!l.pam&&!l.step})}
+function playedN(){return realLog().length}
+function isStarter(){return playedN()<START_N}
+function isComeback(){return !!D.g.lastDone&&daysBetween(D.g.lastDone,dkey())>=BACK_D}
+function wantStart(){return !D.g.tester&&(isStarter()||isComeback())}
+function mapMin(e,i){var k=km(e,i);return e.mapa==="rower"?k*8:e.mapa==="bus"?k*6+30:/^pieszo/.test(e.mapa)?k*24:0}
+function mapFits(e,i){return !e.mapa||mapMin(e,i)<=Math.max(+(D.time||15)*3,30)}
 function modeLevel(){var m=(D.g.week&&D.g.week.mode)||"N",r=Math.random();
   if(m==="E")return "E";if(m==="N")return r<.25?"E":"N";if(m==="H")return r<.5?"N":"H";return "H"}
 function ensureDay(){
@@ -106,7 +118,7 @@ function ensureDay(){
       report("kara",{misja:od.hero,poziom:"Hero",ocena:"niewykonana",d:{kara:pen,dzien:od.key}});setTimeout(function(){toast("Misja Hero z "+fmtDate(new Date(od.key+"T12:00:00"))+" niewykonana: −"+pen+" XP")},600)}}
   var excl={},cands=[];
   var wants=D.g.tester?["E","N","H"]:[modeLevel()];
-  wants.forEach(function(w){var p=pickLevel(w,excl);if(p){excl[p.mid]=1;cands.push(p)}else cands.push({mid:null,want:w})});
+  wants.forEach(function(w){var p=pickLevel(w,excl,wantStart());if(p){excl[p.mid]=1;cands.push(p)}else cands.push({mid:null,want:w})});
   D.g.day={key:k,tester:D.g.tester,cands:cands,swaps:0,done:[]};save();
 }
 function needWeek(){return !D.g.week||D.g.week.start!==mondayKey()}
@@ -321,6 +333,10 @@ R.today=function(){
   h+='<div class="modebar">Tryb tygodnia: <b>'+LV[m].mode+'</b>'+(m!=="E"?' <button class="mini" data-a="lowermenu">obniż ▾</button>':'')+'</div>';
   if(S.lowerOpen){h+='<div class="chips" style="margin:-4px 0 12px">'+LVORD.slice(0,LVORD.indexOf(m)).map(function(c){return '<button class="chip" data-a="lower" data-v="'+c+'">'+LV[c].mode+'</button>'}).join("")+'</div><p class="small">Po obniżeniu nie da się wrócić wyżej do poniedziałku. Zdobyte punkty zostają.</p>'}
   if(D.g.tester)h+='<div class="tester">🧪 <b>Tryb testera:</b> po jednej misji z każdego poziomu. Wybierz dowolną.</div>';
+  var c00=D.g.day.cands[0];
+  if(!D.g.tester&&c00&&c00.start){var pn=playedN(),dn0=c00.mid&&D.g.day.done.length;
+    if(isStarter()||(dn0&&pn===START_N)){var sN=dn0?pn:pn+1;h+='<div class="startbox"><b>🌱 Pierwsze kroki</b> <span class="small">· misja '+sN+' z '+START_N+'</span><div class="sbar">'+Array(START_N+1).join("x").split("").map(function(_,i){return '<i class="'+(i<pn?"on":"")+'"></i>'}).join("")+'</div></div>'}
+    else if(!dn0)h+='<div class="startbox"><b>👋 Dobrze cię widzieć!</b> <span class="small">Na powrót krótka misja.</span></div>'}
   D.g.day.cands.forEach(function(cd,ix){
     if(!cd.mid){h+='<div class="mcard empty">'+lvlBadge(cd.want)+' <span class="small">Brak misji na tym poziomie dla twojego profilu.</span></div>';return}
     var I=inst(cd.mid,cd.v);if(!I)return;var done=isDone(I);
@@ -333,7 +349,7 @@ R.today=function(){
       (D.g.tester?'<div class="rowbtn"><button class="mini" data-a="reroll" data-v="'+ix+'">🎲 Losuj inną</button></div>':'')+'</div>';
   });
   if(!D.g.tester){var c0=D.g.day.cands[0];var I0=c0&&c0.mid&&inst(c0.mid,c0.v);
-    if(I0&&!isDone(I0))h+=D.g.day.swaps<SWAPS?'<button class="btn ghost" data-a="swap">🔄 Wymień misję (zostało '+(SWAPS-D.g.day.swaps)+')</button>'+(SWAPS>1?'<p class="small center">🧪 W czasie pierwszych testów możesz wymienić misję 3 razy dziennie.</p>':''):'<p class="small center">Dzisiejsze wymiany już wykorzystane. Spróbuj tej, może cię zaskoczy!</p>';
+    if(I0&&!isDone(I0))h+=D.g.day.swaps<SWAPS?'<button class="btn ghost" data-a="swap">🔄 Wymień misję (zostało '+(SWAPS-D.g.day.swaps)+')</button>':'<p class="small center">Dzisiejsze wymiany już wykorzystane. Spróbuj tej, może cię zaskoczy!</p>';
     if(I0&&isDone(I0))h+='<p class="center">Na dziś wszystko. Wracaj jutro po nową misję! 🌙</p>'}
   ensureWeekly();var wk=D.g.week.wk;
   if(wk&&wk.mid){var saveMix=S.mix;S.mix="w";var IW=curInst();S.mix=saveMix;
@@ -343,7 +359,6 @@ R.today=function(){
       '<div class="mt">'+missionText(IW)+'</div><div class="meta">'+(IW.n>1?stepDots(IW.n,IW.k,wk.done)+' '+(wk.done?IW.n:IW.k)+'/'+IW.n+' · ':'')+'⏱️ '+(IW.e.mapa?mapTime(IW.e,IW.i,IW):IW.e.czas+" min"+(IW.n>1?" na raz":""))+' · ok. '+weekXP(IW)+' XP</div>'+
       (wk.done?'<div class="donebadge">✓ Zaliczona</div>':'')+
       ((D.g.tester||(!wk.steps.length&&(wk.swaps||0)<SWAPS&&!wk.done))?'<div class="rowbtn"><button class="mini" data-a="wkswap">'+(D.g.tester?"🎲 Losuj inną":"🔄 Wymień (zostało "+(SWAPS-(wk.swaps||0))+")")+'</button></div>':'')+'</div>'}}
-  h+=advCard();
   h+='<div class="links">'+(D.g.tester?'<button class="btn link" data-a="go" data-v="browse">📚 Podgląd całej bazy misji</button>':'')+
     '<button class="btn link" data-a="go" data-v="suggest">💡 Zaproponuj misję</button><button class="btn link" data-a="go" data-v="feedback">💬 Zgłoś uwagę albo błąd</button></div>';
   return h+nav();
@@ -388,8 +403,8 @@ R.mission=function(){
   if(I.weekly)h+='<div class="note">📅 Misja tygodnia, do niedzieli.'+(I.n>1?' Krok <b>'+Math.min(I.k+1,I.n)+' z '+I.n+'</b> '+stepDots(I.n,I.k)+'<br>Każdy krok to osobny dzień i osobny dowód. Punkty dostajesz za każdy krok.':'')+'</div>';
   if(!I.weekly&&!I.hero&&(D.g.tester||!D.g.day.hero)&&heroAllDay(e)&&late()&&!D.g.tester)h+='<div class="herobox"><b>⚔️ Hero</b><p class="small">Wersja Hero tej misji trwa cały dzień, więc można ją wybrać tylko przed '+LATE_H+':00. Jutro rano spróbuj z inną misją!</p></div>';
   else if(!I.weekly&&!I.hero&&(D.g.tester||!D.g.day.hero)){
-    h+='<div class="herobox"><b>⚔️ Podbij do Hero</b><p class="small">'+(e.hero?'Wersja Hero: „'+gtxt(e.hero).replace("{cel}","miejsce dalej niż zwykle")+'”':'Ta sama misja, ale półtora raza dalej.')+'</p><p class="small">Punkty ×2. Raz dziennie, bez cofania. Jeśli nie zdążysz do północy, stracisz 40% punktów, które można było zdobyć.</p>'+
-      '<button class="btn ghost" data-a="hero">'+(S.heroArm?'⚔️ Na pewno? Stuknij jeszcze raz':'⚔️ Podbijam do Hero')+'</button></div>';
+    h+='<details class="herobox"'+(S.heroOpen||S.heroArm?' open':'')+' ontoggle="S.heroOpen=this.open"><summary><b>⚔️ Chcesz więcej? Podbij do Hero</b> <span class="small">punkty ×2</span></summary><p class="small">'+(e.hero?'Wersja Hero: „'+gtxt(e.hero).replace("{cel}","miejsce dalej niż zwykle")+'”':'Ta sama misja, ale półtora raza dalej.')+'</p><p class="small">Punkty ×2. Raz dziennie, bez cofania. Jeśli nie zdążysz do północy, stracisz 40% punktów, które można było zdobyć.</p>'+
+      '<button class="btn ghost" data-a="hero">'+(S.heroArm?'⚔️ Na pewno? Stuknij jeszcze raz':'⚔️ Podbijam do Hero')+'</button></details>';
   }
   if(e.mapa){
     h+='<div class="box"><b>🗺️ Cel</b>'+(D.g.tester&&D.g.fake?'<p class="tag" style="display:inline-block;margin:6px 0">🧪 start: '+esc(D.g.fake.name)+'</p>':'');
@@ -466,28 +481,29 @@ function finishMission(){
 /* ---------- ekran: dziennik ---------- */
 R.journal=function(){
   var lv=totalLevel(D.g.xp),f=lvlFloor(lv),n=lvlFloor(lv+1),p=Math.round((D.g.xp-f)/(n-f)*100);
-  var h='<h2>Dziennik podróżnika</h2><div class="stats"><div><b>'+lv+'</b><span>poziom</span></div><div><b>'+D.g.xp+'</b><span>XP</span></div><div><b>'+D.g.streak+'</b><span>🔥 seria</span></div><div><b>'+D.g.log.length+'</b><span>misji</span></div></div>'+
+  var h='<h2>Dziennik podróżnika</h2><div class="stats"><div><b>'+lv+'</b><span>poziom</span></div><div><b>'+D.g.xp+'</b><span>XP</span></div><div><b>'+D.g.streak+'</b><span>🔥 seria</span></div><div><b>'+playedN()+'</b><span>misji</span></div></div>'+
     '<div class="mtr"><div class="lab"><span>Poziom '+lv+'</span><span>'+(n-D.g.xp)+' XP do poziomu '+(lv+1)+'</span></div><div class="track"><i style="left:'+p+'%"></i></div></div>';
   if(!D.g.log.length)h+='<div class="page center" style="margin-top:18px"><p class="lead">Tu pojawią się pieczątki z wykonanych misji. 🧭</p></div>';
   var last="";
   D.g.log.forEach(function(l){
     if(l.day!==last){last=l.day;var dd=new Date(l.day+"T12:00:00");h+='<div class="jday">'+DNI[dd.getDay()]+', '+fmtDate(dd)+'</div>'}
-    h+='<div class="jentry"><div class="jstamp '+l.lvl+'">'+LV[l.lvl].n+'<br><b>'+(l.xp<0?"":"+")+l.xp+'</b></div><div class="jbody"><div class="small">'+KAT[l.kat]+'</div><div class="mt" style="font-size:17px">'+esc(l.text)+'</div>'+
+    h+='<div class="jentry"><div class="jstamp '+l.lvl+'">'+(l.pam?'<b>🍪</b>':LV[l.lvl].n+'<br><b>'+(l.xp<0?"":"+")+l.xp+'</b>')+'</div><div class="jbody"><div class="small">'+(l.pam?"🎄 Pamiątka z adwentu":KAT[l.kat])+'</div><div class="mt" style="font-size:17px">'+esc(l.text)+'</div>'+
       (l.place?'<div class="small">📍 '+esc(l.place)+'</div>':'')+(l.note?'<div class="jnote">„'+esc(l.note)+'”</div>':'')+
       '<div class="thumbs">'+(l.photos||[]).map(function(pk){return '<img data-pk="'+pk+'" alt="">'}).join("")+'</div>'+
       '<div class="small">'+(l.kara?"⚔️ kara za niewykonaną misję Hero":({easy:"😎 za łatwe",ok:"👌 w sam raz",hard:"😵 za trudne"}[l.rate]||""))+(l.like==="y"?" · 👍":l.like==="n"?" · 👎":"")+'</div></div></div>';
   });
-  var rl=D.g.log.filter(function(l){return !l.kara});if(rl.length){var ok=rl.filter(function(l){return l.rate==="ok"}).length;h+='<p class="small center">W sam raz: '+Math.round(ok/rl.length*100)+'% misji (cel testów: ponad 70%)</p><button class="btn ghost" data-a="sharelog">📤 Wyślij podsumowanie testów</button>'}
+  if(D.g.dev&&realLog().length)h+='<button class="btn ghost" data-a="sharelog">📤 Wyślij podsumowanie testów</button>';
   return h+nav();
 };
 
 /* ---------- ekran: postać + ustawienia ---------- */
-R.char=function(){
-  var h=R.card();
-  h+='<hr class="sep"><div class="sec"><h3>Ustawienia</h3>'+
+R.char=function(){return R.card()+'<button class="btn ghost" style="margin-top:10px" data-a="go" data-v="settings">⚙️ Ustawienia</button>'+
+  '<button class="btn link" data-a="go" data-v="suggest">💡 Zaproponuj misję</button>'+nav()};
+R.settings=function(){
+  var h=head()+'<h2>Ustawienia</h2>';
+  h+='<div class="sec" style="margin-top:0">'+
   OPTK.map(function(o){return '<span class="lbl">'+o.em+' Misje „'+o.n+'”</span>'+prefChips(o.k)}).join("")+
-  (advPhase()!=="off"?'<span class="lbl">🎄 Kalendarz adwentowy (dodatek, pierniczki 🍪)</span><div class="chips"><button class="chip'+(adv().on?" on":"")+'" data-a="advset" data-v="1">Włączony</button><button class="chip'+(!adv().on?" on":"")+'" data-a="advset" data-v="0">Wyłączony</button></div>':'')+
-  '<button class="opt'+(!D.shareOff?" on":"")+'" data-a="share"><span class="em">📤</span><span><b>Wysyłaj wyniki testów '+(!D.shareOff?"✓":"")+'</b><span class="s">Misja, poziom, ocena i punkty trafiają do arkusza Maćka. Bez zdjęć i lokalizacji.</span></span></button>'+
+  '<button class="opt'+(!D.shareOff?" on":"")+'" data-a="share"><span class="em">📤</span><span><b>Wysyłaj wyniki testów '+(!D.shareOff?"✓":"")+'</b><span class="s">Imię, wiek, typ okolicy, strefy komfortu, cele, misje, oceny i punkty trafiają do arkusza Maćka. Bez zdjęć i lokalizacji. Notatka tylko, gdy zaznaczysz to przy ocenie.</span></span></button>'+
   '<span class="lbl">📅 Codzienne przypomnienie</span>'+calButtons()+
   ((D.g.tester||D.g.dev)?'<button class="opt'+(D.g.tester?" on":"")+'" data-a="tester"><span class="em">🧪</span><span><b>Tryb testera '+(D.g.tester?"✓":"")+'</b><span class="s">Misje z kilku poziomów naraz, podgląd bazy, przeskakiwanie dni</span></span></button>':'')+
   (D.g.tester?'<div class="box"><b>🧪 Udawana lokalizacja</b><p class="small">Misje z mapą wystartują z wpisanego miejsca zamiast z GPS. Działa tylko w trybie testera.</p>'+
@@ -500,11 +516,10 @@ R.char=function(){
   '<span class="lbl">📍 Punkt startowy misji z mapą</span><div class="chips"><button class="chip'+(!D.g.useHome?" on":"")+'" data-a="usehome" data-v="0">Bieżąca lokalizacja</button><button class="chip'+(D.g.useHome?" on":"")+'" data-a="usehome" data-v="1">Mój zapisany punkt</button></div>'+
   '<button class="btn link" data-a="sethome">'+(D.g.home?"📌 Zapisz obecne miejsce jako nowy punkt (jest zapisany)":"📌 Zapisz obecne miejsce jako mój punkt")+'</button>'+
   '<p class="small">Punkt zostaje tylko w tym telefonie. Bez śledzenia w tle.</p>'+
-  '<button class="btn link" data-a="go" data-v="suggest">💡 Zaproponuj misję</button>'+
   '<button class="btn link" data-a="go" data-v="feedback">💬 Zgłoś uwagę albo błąd</button>'+
   '<p class="small" data-a="ver">Wersja aplikacji: <b>'+APP_VER+'</b>'+((D.outbox&&D.outbox.length)?' · do wysłania: '+D.outbox.length:'')+'</p>'+
   '<button class="btn link" style="color:var(--red)" onclick="resetAll()">'+(S.resetArmed?"Na pewno? Usunie postać, punkty i dziennik. Stuknij jeszcze raz":"Zacznij od nowa")+'</button></div>';
-  return h+nav();
+  return h;
 };
 
 /* ---------- ekran: podgląd bazy ---------- */
@@ -545,7 +560,7 @@ function sendFeedback(){var f=S.fb;if(!f.t.trim()){toast("Napisz najpierw kilka 
 /* aktywność dzienna i błędy */
 function realDay(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function pingActive(){if(!D.g)return;var k=realDay();if(D.lastPing===k)return;D.lastPing=k;
-  report("aktywny",{misja:"",poziom:D.g.week?LV[D.g.week.mode==="X"?"H":D.g.week.mode].mode:"",ocena:"",d:{dzien:k,xp:D.g.xp,seria:D.g.streak,misji:(D.g.log||[]).filter(function(l){return !l.kara}).length,tester:D.g.tester,wersja:APP_VER,zainstalowana:isStandalone(),przegladarka:browserLabel()}})}
+  report("aktywny",{misja:"",poziom:D.g.week?LV[D.g.week.mode==="X"?"H":D.g.week.mode].mode:"",ocena:"",d:{dzien:k,xp:D.g.xp,seria:D.g.streak,misji:playedN(),tester:D.g.tester,wersja:APP_VER,zainstalowana:isStandalone(),przegladarka:browserLabel()}})}
 window.addEventListener("error",function(e){try{var k=realDay();D.errDay=D.errDay===k?k:(D.errN=0,k);if((D.errN||0)>=5)return;D.errN=(D.errN||0)+1;
   report("błąd",{misja:"",poziom:"",ocena:"",d:{blad:String(e.message||"").slice(0,200),plik:String(e.filename||"").split("/").pop(),linia:e.lineno,ekran:S.step,wersja:APP_VER,przegladarka:browserLabel()}})}catch(x){}});
 function shareText(t,done){
@@ -579,92 +594,34 @@ function icsFile(){var c=calDates(),s=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/calendar"}));a.download="misja-dnia.ics";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)}
 /* ---------- wprowadzenie ---------- */
 var INTRO=[
- ["🧭","Codziennie jedna misja","Każdego dnia dostajesz jedną misję dobraną do ciebie: trochę poza strefą komfortu, ale wykonalną. W czasie pierwszych testów możesz ją wymienić do 3 razy dziennie, ale spróbuj zdać się na to, co wylosowało."],
+ ["🧭","Codziennie jedna misja","Każdego dnia dostajesz jedną misję dobraną do ciebie: trochę poza strefą komfortu, ale wykonalną. Na początek krótkie, do 15 minut. Możesz ją wymienić do 3 razy dziennie, ale spróbuj zdać się na to, co wylosowało."],
  ["📷","Zrób i udokumentuj","Dowodem jest zdjęcie, krótka notatka, stoper albo GPS na miejscu. Przy misjach z mapą aplikacja sama wskazuje cel, za każdym razem w innym kierunku."],
  ["👌","Oceń, a aplikacja się nauczy","Po misji powiedz, czy była za łatwa, w sam raz, czy za trudna. Na tej podstawie kolejne misje lepiej do ciebie pasują."],
- ["⚔️","Tryb tygodnia i Hero","W poniedziałek wybierasz tryb tygodnia (w trakcie można go tylko obniżyć). Codziennie możesz też podbić misję do Hero: trudniej, punkty ×2, ale bez cofania, a za niewykonanie tracisz 40% możliwych punktów."],
- ["🧪","Jesteś testerem!","Twoje wyniki (misja, poziom, ocena, punkty) trafiają do arkusza Maćka. Bez zdjęć i bez lokalizacji. Możesz to wyłączyć w Postać → Ustawienia."]];
+ ["⚔️","Tryb tygodnia i Hero","W poniedziałek wybierasz tryb tygodnia (w trakcie można go tylko obniżyć). Codziennie możesz też podbić misję do Hero: trudniej, punkty ×2, ale bez cofania, a za niewykonanie tracisz 40% możliwych punktów."]];
 R.intro=function(){var i=S.introStep||0,x=INTRO[i],last=i===INTRO.length-1;
   var dots='<div class="dots">'+INTRO.map(function(_,j){return '<i class="'+(j===i?"on":"")+'"></i>'}).join("")+'</div>';
   return '<div class="page center"><div style="font-size:64px;margin:10px 0">'+x[0]+'</div><h2>'+x[1]+'</h2><p class="lead">'+x[2]+'</p>'+
-    (last?'<button class="opt'+(!D.shareOff?" on":"")+'" data-a="share" style="margin:8px 0"><span class="em">📤</span><b>Wysyłaj wyniki testów '+(!D.shareOff?"✓":"")+'</b></button><span class="lbl">📅 Przypominajka (polecam!)</span>'+calButtons():'')+dots+'</div>'+
+    (last?'<span class="lbl">📅 Przypominajka (polecam!)</span>'+calButtons():'')+dots+'</div>'+
     bar(last?"🚀 Zaczynamy!":"Dalej",false,"ACT.intro('"+(last?"end":i+1)+"')");
 };
-/* ---------- kalendarz adwentowy 2026: dodatek z osobną punktacją (pierniczki), okienka można nadrabiać do 31.12 ---------- */
-var ADV_ID="adwent-2026";
-var ADW=[["Zapisz 5 rzeczy, na które cieszysz się w tym grudniu.",""],
- ["Wieczorem zapal świeczkę i spędź 15 minut bez ekranu.",""],
- ["Napisz odręcznie kartkę świąteczną i wyślij ją albo wręcz.",""],
- ["Podziękuj komuś, czyja praca na co dzień jest niewidoczna: listonoszowi, śmieciarzom, sprzątającym.","⛏️ Barbórka"],
- ["Upiecz pierniczki albo ciasteczka i poczęstuj nimi kogoś spoza domu.",""],
- ["Zrób komuś anonimową mikołajkową niespodziankę.","🎅 Mikołajki"],
- ["Zrób ozdobę choinkową z tego, co masz w domu.",""],
- ["Po zmroku idź na spacer i znajdź najładniej oświetlony dom albo ulicę. Zrób zdjęcie.",""],
- ["Odłóż ubrania, zabawki albo książki do oddania potrzebującym.",""],
- ["Naucz się zwrotki mniej znanej kolędy albo pastorałki i zanuć ją komuś.",""],
- ["Pomóż sąsiadowi albo starszej osobie: zakupy, odśnieżanie, wniesienie czegoś.",""],
- ["Idź na jarmark świąteczny albo na świąteczny spacer w nowe miejsce.",""],
- ["Wieczór świąteczny z bliskimi: film albo planszówka, bez telefonów.",""],
- ["Zadzwoń do kogoś starszego z rodziny i zapytaj, jak wyglądały jego święta z dzieciństwa.",""],
- ["Napisz list do siebie na przyszłe święta. Schowaj go i otwórz za rok.",""],
- ["Wrzuć coś do zbiórki: bank żywności, karma do schroniska albo paczka.",""],
- ["Zrób domową gorącą czekoladę albo kompot z suszu i wypij powoli.",""],
- ["Zapakuj jeden prezent w wyjątkowy sposób, bez kupowania papieru.",""],
- ["Udekoruj z kimś choinkę albo jeden kąt domu.",""],
- ["Zimowy spacer, co najmniej 45 minut, w miejsce, w którym nie {byłeś|byłaś} tej zimy.",""],
- ["Zobacz zachód słońca i zapisz trzy dobre rzeczy z tego roku.","🌅 Najkrótszy dzień roku"],
- ["Powiedz albo napisz trzem osobom, za co jesteś im {wdzięczny|wdzięczna} w tym roku.",""],
- ["Przygotuj jedną potrawę na święta albo pomóż komuś w kuchni.",""],
- ["Na czas wieczerzy zostaw telefon w innym pokoju i powiedz każdemu przy stole jedno dobre słowo.","⭐ Wigilia"]];
-function adv(){return D.adv||(D.adv={on:null,done:{}})}
-/* "pre" = listopad 2026, liczba 1–31 = dzień grudnia 2026, "off" = poza okresem */
-function advPhase(){var d=now();if(d.getFullYear()!==2026)return "off";if(d.getMonth()===10)return "pre";if(d.getMonth()===11)return d.getDate();return "off"}
-function advCount(){return Object.keys(adv().done).length}
-function advOpenUpTo(){var t=advPhase();return t==="pre"||t==="off"?0:Math.min(t,24)}
-function advMissed(){var a=adv(),t=advPhase(),m=0,last=t>24?24:t-1;for(var i=1;i<=last;i++)if(!a.done[i])m++;return m}
-function advCard(){var a=adv(),t=advPhase();if(!a.on||t==="off")return "";
-  var h='<div class="wkhead">🎄 Kalendarz adwentowy <span class="small">· 🍪 '+advCount()+'/24</span></div>';
-  if(t==="pre")return h+'<div class="mcard adv" data-a="go" data-v="advcal"><div class="mt">Pierwsze okienko otworzy się 1 grudnia.</div><div class="meta">Dodatek świąteczny · osobne punkty: pierniczki 🍪</div></div>';
-  if(t<=24){var dn=!!a.done[t],w=ADW[t-1];
-    h+='<div class="mcard adv'+(dn?" done":"")+'" data-a="advopen" data-v="'+t+'"><div class="mtop"><span class="kat">🎄 Okienko nr '+t+'</span>'+(w[1]?'<span class="small">'+w[1]+'</span>':'')+'</div>'+
-      '<div class="mt">'+gtxt(w[0])+'</div>'+(dn?'<div class="donebadge">✓ +1 🍪</div>':'<div class="meta">Dodatek świąteczny · osobne punkty: pierniczki 🍪</div>')+'</div>'}
-  var m=advMissed();
-  return h+'<button class="btn ghost" data-a="go" data-v="advcal">📅 Cały kalendarz'+(m?' · do nadrobienia: '+m:'')+'</button>'}
-R.advcal=function(){var a=adv(),up=advOpenUpTo(),h='';
-  for(var i=1;i<=24;i++){var dn=!!a.done[i],op=i<=up;
-    h+='<button class="advtile'+(dn?" dn":op?" op":"")+'" '+(op||dn?'data-a="advopen" data-v="'+i+'"':'disabled')+'><b>'+i+'</b><span>'+(dn?"🍪":op?"🎁":"🔒")+'</span></button>'}
-  return head()+'<div class="page"><h2>🎄 Kalendarz adwentowy</h2><p class="lead">Każde otwarte okienko to jeden pierniczek 🍪. To dodatek: nie wpływa na XP ani serię. Pominięte okienka możesz nadrobić do końca grudnia.</p>'+
-    '<div class="big center" style="margin:6px 0 12px">🍪 '+advCount()+' / 24</div><div class="advgrid">'+h+'</div>'+
-    (advPhase()==="pre"?'<p class="small center">Okienka otwierają się od 1 grudnia, jedno dziennie.</p>':'')+'</div>'};
-R.advwin=function(){var n=S.advN,a=adv(),w=ADW[n-1],dn=a.done[n];
-  var h=head()+'<div class="page"><span class="kat">🎄 Okienko nr '+n+(w[1]?' · '+w[1]:'')+'</span><h2 style="margin:6px 0 14px">'+gtxt(w[0])+'</h2>';
-  if(dn){h+='<div class="box"><b>✓ Otwarte '+fmtDate(new Date(dn.day+"T12:00:00"))+' · +1 🍪</b>'+(dn.note?'<p>'+esc(dn.note)+'</p>':'')+'<div class="thumbs">'+(dn.photos||[]).map(function(pk){return '<img data-pk="'+pk+'" alt="">'}).join("")+'</div></div></div>';return h}
-  var late=n<advOpenUpTo()||advPhase()>24;
-  h+=(late?'<p class="small">Nadrabiasz okienko z '+n+' grudnia. Pierniczek liczy się tak samo 🍪</p>':'')+
-    '<span class="lbl">✍️ Krótka notatka (nieobowiązkowa)</span><textarea rows="3" placeholder="Jak było?" data-in="advnote">'+esc(S.advNote||"")+'</textarea>'+
-    '<span class="lbl">📷 Zdjęcie na pamiątkę (nieobowiązkowe)</span><div class="thumbs">'+(S.advPh||[]).map(function(pk){return '<img data-pk="'+pk+'" alt="">'}).join("")+'</div>'+
-    '<div class="grid2"><button class="btn ghost" data-a="photo" data-v="cam">📷 Zrób zdjęcie</button><button class="btn ghost" data-a="photo" data-v="gal">🖼️ Z galerii</button></div>'+
-    '<span class="lbl">Podobało się?</span><div class="chips"><button class="chip'+(S.advLike==="y"?" on":"")+'" data-a="advlike" data-v="y">👍</button><button class="chip'+(S.advLike==="n"?" on":"")+'" data-a="advlike" data-v="n">👎</button></div></div>'+
-    bar("✅ Zrobione! +1 🍪",false,"ACT.advdone()");
-  return h};
-function advNews(){
-  return '<div class="page"><div style="font-size:56px;text-align:center;margin:6px 0">🎄</div><h2 style="text-align:center">Kalendarz adwentowy</h2>'+
-    '<p class="lead">Od 1 do 24 grudnia codziennie otwiera się jedno świąteczne okienko z małym zadaniem: pierniczki, kartka, kolęda, dobry uczynek.</p>'+
-    '<div class="box"><p>🎁 Okienko to <b>dodatek</b>, pojawia się obok zwykłej misji dnia.</p><p>🍪 Za każde okienko dostajesz <b>pierniczka</b>. To osobna, świąteczna punktacja, która nie zmienia XP ani serii.</p><p>⏪ Pominięte okienka możesz <b>nadrobić</b> do końca grudnia.</p></div>'+
-    '<p class="small">Możesz to zmienić w każdej chwili w Postać → Ustawienia.</p><button class="btn ghost" data-a="advset" data-v="0">Nie, dziękuję</button></div>'+
-    bar("🎄 Włączam!",false,"ACT.advset('1')")}
+/* ---------- porządki po adwencie 2026: zrobione okienka zostają w dzienniku jako pamiątki ---------- */
+function migrateAdvent(){if(!D.g||!D.adv)return;var dn=D.adv.done||{};
+  Object.keys(dn).forEach(function(n){var x=dn[n];D.g.log.push({day:x.day,mid:"adwent-"+n,key:"adwent-"+n,text:"Kalendarz adwentowy, okienko nr "+n,kat:"adwent",lvl:"E",xp:0,note:x.note||"",photos:x.photos||[],like:x.like||null,pam:true})});
+  D.g.log=D.g.log.map(function(l,i){return[l,i]}).sort(function(p,q){return p[0].day<q[0].day?1:p[0].day>q[0].day?-1:p[1]-q[1]}).map(function(p){return p[0]});
+  delete D.adv;save()}
 /* ---------- ekran: nowości po aktualizacji (raz na każdą nowość) ---------- */
-var NEWS_ID="kat-1119";
+var NEWS_ID="wersja-2";
 function prefChips(k){var cur=katPref(k);return '<div class="chips">'+[["more","Częściej"],["some","Czasem"],["no","Nie pokazuj"]].map(function(o){return '<button class="chip'+(cur===o[0]?" on":"")+'" data-a="katpref" data-v="'+k+':'+o[0]+'">'+o[1]+'</button>'}).join("")+'</div>'}
-function pendingNews(){if(!D.g||!D.g.introDone)return null;var s=D.news||[];if(s.indexOf(NEWS_ID)<0)return NEWS_ID;
-  var t=advPhase();if(s.indexOf(ADV_ID)<0&&adv().on==null&&(t==="pre"||(t!=="off"&&t<=24)))return ADV_ID;return null}
+function pendingNews(){if(!D.g||!D.g.introDone)return null;return (D.news||[]).indexOf(NEWS_ID)<0?NEWS_ID:null}
 function newsDue(){return !!pendingNews()}
-R.news=function(){if(pendingNews()===ADV_ID)return advNews();
-  return '<div class="page"><div style="font-size:52px;text-align:center;margin:6px 0">✨</div><h2 style="text-align:center">Nowe rodzaje misji</h2>'+
-    '<p class="lead">Od dziś w losowaniu są trzy nowe kategorie. Wybierz, jak często chcesz je dostawać. Zmienisz to w każdej chwili w Postać → Ustawienia.</p>'+
-    OPTK.map(function(o){return '<div class="box"><h3 style="margin:0 0 4px">'+o.em+' '+o.n+'</h3><p style="margin:0 0 6px">'+o.d+'</p>'+
-      '<p class="small" style="margin:0 0 10px">Na przykład: '+o.ex.map(function(x){return "„"+gtxt(x)+"”"}).join(" albo ")+'.</p>'+prefChips(o.k)+'</div>'}).join("")+
-    '</div>'+bar("Gotowe 👍",false,"ACT.newsdone('"+NEWS_ID+"')");
+R.news=function(){var n=playedN(),st=isStarter();
+  return '<div class="page"><div style="font-size:52px;text-align:center;margin:6px 0">✨</div><h2 style="text-align:center">Odświeżona Misja Dnia</h2>'+
+    '<p class="lead">Twoja postać, punkty i dziennik zostają. Zmieniło się to:</p>'+
+    '<div class="box"><p>⚡ <b>Lekki początek.</b> '+(st?"Twoje najbliższe misje zajmą do 15 minut i większość zrobisz bez wychodzenia z domu.":"Po dłuższej przerwie wracasz od krótkiej misji.")+'</p>'+
+    '<p>🎲 <b>Dużo nowych misji.</b> W losowaniu jest ich teraz ponad 230.</p>'+
+    '<p>🗺️ <b>Spacery na miarę.</b> Misje z mapą trzymają się czasu, który masz na misję.</p>'+
+    '<p>⚙️ <b>Ustawienia</b> mają własny ekran. Wejdziesz do nich z zakładki Postać.</p></div>'+
+    '</div>'+bar("Do misji 🧭",false,"ACT.newsdone('"+NEWS_ID+"')");
 };
 /* ---------- akcje ---------- */
 var ACT={
@@ -673,9 +630,9 @@ var ACT={
   setweek:function(v){var ms=mondayKey();D.g.week={start:ms,mode:v};if(!D.g.day||!D.g.day.done.length)D.g.day=null;save();report("tydzien",{poziom:LV[v].mode,d:{tydzien:ms}});S.hist=[];go(D.g.introDone?"today":"intro",false)},
   lowermenu:function(){S.lowerOpen=!S.lowerOpen;render()},
   lower:function(v){D.g.week.mode=v;S.lowerOpen=false;if(!D.g.tester){var c=D.g.day.cands[0];var I=c&&c.mid&&inst(c.mid,c.v);if(!I||!isDone(I))D.g.day=null}save();render();toast("Tryb obniżony: "+LV[v].mode)},
-  open:function(v){S.mix=v==="w"?"w":+v;S.mapErr=null;go("mission")},
+  open:function(v){S.heroOpen=false;S.mix=v==="w"?"w":+v;S.mapErr=null;go("mission")},
   reroll:function(v){var ix=+v,cd=D.g.day.cands[ix],excl={};D.g.day.cands.forEach(function(x){if(x.mid)excl[x.mid]=1});var p=pickLevel(cd.want,excl);if(p){D.g.day.cands[ix]=p;save();render()}else toast("Brak innych misji na tym poziomie")},
-  swap:function(){var cd=D.g.day.cands[0],excl={};excl[cd.mid]=1;var I=inst(cd.mid,cd.v);var p=pickLevel(I?I.lvl:cd.want,excl);if(p){p.want=cd.want;D.g.day.cands[0]=p;D.g.day.swaps++;save();render();toast("Nowa misja 🎲")}else toast("Brak innych misji na tym poziomie")},
+  swap:function(){var cd=D.g.day.cands[0],excl={};excl[cd.mid]=1;var I=inst(cd.mid,cd.v);var p=pickLevel(I&&!cd.start?I.lvl:cd.want,excl,cd.start);if(p){p.want=cd.want;D.g.day.cands[0]=p;D.g.day.swaps++;save();render();toast("Nowa misja 🎲")}else toast("Brak innych misji na tym poziomie")},
   target:function(){var I=curInst(),A=actOf(I);S.mapBusy=true;S.mapErr=null;render();
     findTarget(I).then(function(t){A.target=t;A.gps=false;S.mapBusy=false;save();render();
       findNearby(t).then(function(n){if(A.target===t){t.nearby=n;save();if(S.step==="mission")render()}})}).catch(function(err){S.mapBusy=false;
@@ -694,15 +651,6 @@ var ACT={
   like:function(v){S.like=S.like===v?null:v;render()},
   selfans:function(v){S.selfAns=S.selfAns===v?null:v;render()},
   selfpref:function(v){D.selfPref=v;save();report("dla-siebie",{misja:"ustawienia",ocena:v,d:{wersja:APP_VER}});render()},
-  advset:function(v){var a=adv(),on=v==="1",fromNews=S.step==="news";if(a.on===on&&!fromNews)return;a.on=on;D.news=D.news||[];if(D.news.indexOf(ADV_ID)<0)D.news.push(ADV_ID);save();
-    report("adwent",{misja:fromNews?"wybor":"ustawienia",ocena:on?"wlaczony":"wylaczony",d:{wersja:APP_VER}});
-    if(fromNews){S.hist=[];go("today",false);window.scrollTo(0,0);if(on)toast("🎄 Kalendarz adwentowy włączony")}else render()},
-  advopen:function(v){var n=+v;if(!adv().done[n]&&n>advOpenUpTo()){toast("To okienko jeszcze zamknięte 🔒");return}S.advN=n;S.advNote="";S.advPh=[];S.advLike=null;go("advwin")},
-  advlike:function(v){S.advLike=S.advLike===v?null:v;render()},
-  advdone:function(){var n=S.advN,a=adv();if(a.done[n])return;var late=n<advOpenUpTo()||advPhase()>24;
-    a.done[n]={day:dkey(),note:(S.advNote||"").trim(),photos:(S.advPh||[]).slice(),like:S.advLike||null};save();
-    report("adwent",{misja:"okienko-"+n,ocena:late?"nadrobione":"w terminie",d:{okienko:n,like:S.advLike||null,pierniczki:advCount(),dzien:dkey(),wersja:APP_VER}});
-    S.hist=[];go("today",false);window.scrollTo(0,0);toast("🍪 +1 pierniczek! Masz już "+advCount()+"/24")},
   katpref:function(v){var p=v.split(":");setKatPref(p[0],p[1]);save();if(S.step!=="news")report("kategoria",{misja:p[0],ocena:p[1],d:{wersja:APP_VER}});render()},
   newsdone:function(v){D.news=D.news||[];if(D.news.indexOf(v)<0)D.news.push(v);var o={};OPTK.forEach(function(x){o[x.k]=katPref(x.k)});
     save();report("nowosci",{misja:v,ocena:OPTK.map(function(x){return x.k+"="+o[x.k]}).join(", "),d:{wybor:o,wersja:APP_VER}});S.hist=[];go("today",false);window.scrollTo(0,0)},
@@ -730,7 +678,7 @@ var ACT={
   sug:function(v){var p=v.split(":");S.sug[p[0]]=S.sug[p[0]]===p[1]?"":p[1];render()},
   ics:function(){icsFile()},
   sharediag:function(){shareText("🧪 Misja Dnia: diagnostyka map (wersja "+APP_VER+")\n"+navigator.userAgent+"\n"+MAPDIAG.join("\n"))},
-  sharelog:function(){var L=D.g.log,ok=L.filter(function(l){return l.rate==="ok"}).length;
+  sharelog:function(){var L=realLog(),ok=L.filter(function(l){return l.rate==="ok"}).length;
     var t="🧭 Misja Dnia: testy "+(D.nick||"")+"\nMisji: "+L.length+", XP: "+D.g.xp+", w sam raz: "+Math.round(ok/L.length*100)+"%\n"+
       L.slice(0,40).map(function(l){return "• "+l.day+" "+l.mid+" ["+LV[l.lvl].n+"] "+({easy:"za łatwe",ok:"w sam raz",hard:"za trudne"}[l.rate])+(l.like==="y"?" 👍":l.like==="n"?" 👎":"")+(l.note?" – "+l.note:"")}).join("\n");
     shareText(t)}
@@ -739,20 +687,18 @@ document.addEventListener("click",function(ev){var b=ev.target.closest("[data-a]
 document.addEventListener("input",function(ev){var k=ev.target.getAttribute&&ev.target.getAttribute("data-in");if(!k)return;
   if(k==="note"){var I=curInst();actOf(I).note=ev.target.value;save();var nb=document.getElementById("nextBtn");if(nb)nb.disabled=!proofOk(I,actOf(I));var ni=document.getElementById("noteinfo");if(ni)ni.textContent=noteInfo(I,ev.target.value)}
   if(k==="sugt"){S.sug.t=ev.target.value}
-  if(k==="advnote"){S.advNote=ev.target.value}
   if(k==="fbt"){S.fb.t=ev.target.value}});
 function onProof(ev){var f=ev.target.files&&ev.target.files[0];ev.target.value="";if(!f)return;
-  if(S.step==="advwin"){compress(f,1000).then(function(data){var pk="a"+Date.now();return pput(pk,data).then(function(){(S.advPh=S.advPh||[]).push(pk);render();toast("Dodano zdjęcie 📸")})}).catch(function(){toast("Nie udało się zapisać zdjęcia")});return}
   var I=curInst();if(!I)return;var A=actOf(I);
   compress(f,1000).then(function(data){var pk="p"+Date.now();return pput(pk,data).then(function(){A.photos.push(pk);save();render();toast("Dodano zdjęcie 📸")})}).catch(function(){toast("Nie udało się zapisać zdjęcia")})}
 (function(){var a=document.createElement("input");a.type="file";a.accept="image/*";a.setAttribute("capture","environment");a.id="pCam";a.className="hidden";
   var b=document.createElement("input");b.type="file";b.accept="image/*";b.id="pGal";b.className="hidden";
   a.addEventListener("change",onProof);b.addEventListener("change",onProof);document.body.appendChild(a);document.body.appendChild(b)})();
-window.gameBack=function(){if(S.step==="intro"){if(S.introStep>0){S.introStep--;render()}return true}if(["mission","rate","browse","suggest","feedback","advcal","advwin"].indexOf(S.step)>=0&&!S.hist.length){go(D.g?"today":"card",false);return true}return false};
+window.gameBack=function(){if(S.step==="intro"){if(S.introStep>0){S.introStep--;render()}return true}if(["mission","rate","browse","suggest","feedback","settings"].indexOf(S.step)>=0&&!S.hist.length){go(D.g?"today":"card",false);return true}return false};
 
 /* ---------- po każdym renderze ---------- */
 var _render=render;
 render=function(){_render();if(["today","journal","char"].indexOf(S.step)>=0)document.body.classList.add("withnav");else document.body.classList.remove("withnav");fillPhotos()};
 
-loadBase(function(){boot();if(D.g&&!D.profSent)sendProfile();pingActive();setTimeout(flushOut,1500)});
+loadBase(function(){migrateAdvent();boot();if(D.g&&!D.profSent)sendProfile();pingActive();setTimeout(flushOut,1500)});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){pingActive();flushOut()}});

@@ -1,6 +1,6 @@
 {
- "wersja": 9,
- "opis": "Baza misji Misji Dnia. Pola: kat=kategoria, rytm d/t/m (dzienna/tygodniowa/miesięczna), i=intensywność 1-5, w=obszary (S Ludzie, B Ruch, M Umysł, C Kreatywność, A Przygoda), kat \"natura\"=przyroda, kat \"dziwne\"=dziwne i zabawne, kat \"siebie\"=małe przyjemności (częściej tylko dla chętnych), czas w min, dowod, wym=wymagania/tematy, {m|f}=forma męska|żeńska, {cel}=miejsce wybrane przez aplikację, mapa=rodzaj celu na mapie, caly=misja trwa cały dzień (nie losujemy jej od 17:00), calyHero=tylko wersja Hero trwa cały dzień (Hero niedostępne od 17:00), wym \"winda\"=nie dla mieszkających na wsi.",
+ "wersja": 10,
+ "opis": "Baza misji Misji Dnia. Pola: kat=kategoria, rytm d/t/m (dzienna/tygodniowa/miesięczna), i=intensywność 1-5, w=obszary (S Ludzie, B Ruch, M Umysł, C Kreatywność, A Przygoda), kat \"natura\"=przyroda, kat \"dziwne\"=dziwne i zabawne, kat \"siebie\"=małe przyjemności (częściej tylko dla chętnych), czas w min, dowod, wym=wymagania/tematy, {m|f}=forma męska|żeńska, {cel}=miejsce wybrane przez aplikację, mapa=rodzaj celu na mapie, caly=misja trwa cały dzień (nie losujemy jej od 17:00), calyHero=tylko wersja Hero trwa cały dzień (Hero niedostępne od 17:00), wym \"winda\"=nie dla mieszkających na wsi. start=1: krótka misja na pierwsze dni i powroty po przerwie; mies=[...]: tylko w tych miesiącach; podpowiedz to zawsze lista.",
  "misje": [
   {
    "id": "lu-001",
@@ -362,7 +362,8 @@
    "wym": [],
    "t": "Wyślij bliskiej osobie zdjęcie czegoś, co ci ją przypomniało.",
    "autor": "Claude",
-   "hero": "Wyślij trzem bliskim osobom zdjęcia rzeczy, które ci ich przypomniały, każde z krótkim komentarzem."
+   "hero": "Wyślij trzem bliskim osobom zdjęcia rzeczy, które ci ich przypomniały, każde z krótkim komentarzem.",
+   "start": 1
   },
   {
    "id": "re-002",
@@ -386,7 +387,8 @@
     "min": 15,
     "pytanieHero": "Co było najlepsze, a co najtrudniejsze w jej tygodniu?",
     "zdaniaHero": 2
-   }
+   },
+   "start": 1
   },
   {
    "id": "re-003",
@@ -911,7 +913,8 @@
     "pytanie": "Z której aplikacji {wyłączyłeś|wyłączyłaś} powiadomienia?",
     "min": 3,
     "pytanieHero": "Z jakich aplikacji {wyłączyłeś|wyłączyłaś} powiadomienia?"
-   }
+   },
+   "start": 1
   },
   {
    "id": "te-003",
@@ -1164,7 +1167,8 @@
     "pytanie": "Skąd pochodzi ta nazwa? Napisz w jednym, dwóch zdaniach.",
     "min": 30,
     "zdania": 1
-   }
+   },
+   "start": 1
   },
   {
    "id": "na-003",
@@ -1408,7 +1412,8 @@
    "t": "Narysuj w 5 minut to, co widzisz za oknem.",
    "autor": "Claude",
    "hero": "Narysuj w 20 minut to, co widzisz za oknem, ze szczegółami.",
-   "heroCzas": 20
+   "heroCzas": 20,
+   "start": 1
   },
   {
    "id": "kr-002",
@@ -1916,7 +1921,8 @@
    "wym": [],
    "t": "Zrób porządek w jednej szufladzie. Zdjęcie przed i po.",
    "autor": "Claude",
-   "hero": "Zrób porządek w całej szafie albo komodzie. Zdjęcie przed i po."
+   "hero": "Zrób porządek w całej szafie albo komodzie. Zdjęcie przed i po.",
+   "start": 1
   },
   {
    "id": "po-002",
@@ -1960,7 +1966,8 @@
     "zdania": 3,
     "pytanieHero": "Wypisz pięć spraw i zaznacz, które trzy {załatwiłeś|załatwiłaś}.",
     "zdaniaHero": 5
-   }
+   },
+   "start": 1
   },
   {
    "id": "po-004",
@@ -2489,7 +2496,9 @@
    "t": "Zjedz coś, co naprawdę lubisz, powoli i bez telefonu w ręce.",
    "hero": "Przygotuj sobie ulubioną przekąskę albo deser „na ładnie”, na talerzu, i zjedz go powoli, bez telefonu.",
    "autor": "Claude",
-   "podpowiedz": "Nie chodzi o ilość, tylko o to, żeby poczuć smak. Kawałek czekolady wystarczy."
+   "podpowiedz": [
+    "Nie chodzi o ilość, tylko o to, żeby poczuć smak. Kawałek czekolady wystarczy."
+   ]
   },
   {
    "id": "ds-002",
@@ -2511,7 +2520,9 @@
    "t": "Kup sobie coś drobnego, do ok. 20 zł, tylko dla siebie.",
    "hero": "Kup sobie coś drobnego, czego zwykle sobie odmawiasz, i nie tłumacz się z tego nikomu.",
    "autor": "Claude",
-   "podpowiedz": "Kwiatek, ładny długopis, ulubiony batonik, magazyn. Ważne, żeby było dla ciebie, nie dla domu."
+   "podpowiedz": [
+    "Kwiatek, ładny długopis, ulubiony batonik, magazyn. Ważne, żeby było dla ciebie, nie dla domu."
+   ]
   },
   {
    "id": "ds-003",
@@ -2528,7 +2539,8 @@
    "wym": [],
    "t": "Zaparz sobie kawę, herbatę albo kakao „na wypasie” i wypij, nic innego nie robiąc.",
    "hero": "Zrób sobie napój „jak w kawiarni” (pianka, ulubiony kubek, coś do tego) i wypij go w ciszy, bez telefonu.",
-   "autor": "Claude"
+   "autor": "Claude",
+   "start": 1
   },
   {
    "id": "ds-004",
@@ -2549,7 +2561,8 @@
    "notatka": {
     "pytanie": "Jakie to były piosenki?",
     "min": 5
-   }
+   },
+   "start": 1
   },
   {
    "id": "ds-005",
@@ -2629,13 +2642,16 @@
    "t": "Zrób dziś jedną małą rzecz tylko dla siebie, bez kupowania czegokolwiek.",
    "hero": "Zrób dziś trzy małe rzeczy tylko dla siebie, bez kupowania czegokolwiek.",
    "autor": "Claude",
-   "podpowiedz": "Drzemka, ulubiona maseczka, spacer bez celu, stare zdjęcia, pomalowanie paznokci, gra.",
+   "podpowiedz": [
+    "Drzemka, ulubiona maseczka, spacer bez celu, stare zdjęcia, pomalowanie paznokci, gra."
+   ],
    "notatka": {
     "pytanie": "Co to było?",
     "min": 5,
     "pytanieHero": "Jakie trzy rzeczy {zrobiłeś|zrobiłaś}?",
     "zdaniaHero": 3
-   }
+   },
+   "start": 1
   },
   {
    "id": "ds-009",
@@ -2680,7 +2696,8 @@
     "min": 20,
     "zdania": 3,
     "zdaniaHero": 5
-   }
+   },
+   "start": 1
   },
   {
    "id": "ds-020",
@@ -2698,7 +2715,9 @@
    "t": "Trzy razy w tym tygodniu zrób sobie małą przyjemność i zapisz, co to było.",
    "kroki": 3,
    "autor": "Claude",
-   "podpowiedz": "Coś dobrego do jedzenia, ulubiona muzyka, chwila na kocu, cokolwiek tylko dla ciebie.",
+   "podpowiedz": [
+    "Coś dobrego do jedzenia, ulubiona muzyka, chwila na kocu, cokolwiek tylko dla ciebie."
+   ],
    "notatka": {
     "pytanie": "Jaką przyjemność dziś sobie {zrobiłeś|zrobiłaś}?",
     "min": 5
@@ -2892,7 +2911,8 @@
    "notatka": {
     "pytanie": "Jaka będzie pogoda według ciebie?",
     "min": 15
-   }
+   },
+   "start": 1
   },
   {
    "id": "pr-009",
@@ -3136,7 +3156,8 @@
    "wym": [],
    "t": "Zrób zdjęcie, na którym zwykły przedmiot udaje postać, np. kubek z oczami z karteczek.",
    "autor": "Claude",
-   "hero": "Zrób komiks z czterech zdjęć, w którym przedmioty z domu przeżywają przygodę."
+   "hero": "Zrób komiks z czterech zdjęć, w którym przedmioty z domu przeżywają przygodę.",
+   "start": 1
   },
   {
    "id": "dz-006",
@@ -3262,7 +3283,8 @@
    "wym": [],
    "t": "Opowiedz komuś bliskiemu swój dzień w wiadomości złożonej z samych emoji.",
    "autor": "Claude",
-   "hero": "Opowiedz w emoji fabułę znanego filmu i wyślij ją trzem osobom do zgadnięcia."
+   "hero": "Opowiedz w emoji fabułę znanego filmu i wyślij ją trzem osobom do zgadnięcia.",
+   "start": 1
   },
   {
    "id": "dz-020",
@@ -3322,6 +3344,1589 @@
    "notatka": {
     "pytanie": "Na co się {zgodziłeś|zgodziłaś} i co z tego wyszło?",
     "min": 40
+   }
+  },
+  {
+   "id": "lu-030",
+   "kat": "ludzie",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "S": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Uśmiechnij się dziś do trzech obcych osób.",
+   "autor": "Claude",
+   "hero": "Uśmiechnij się do trzech obcych osób i z jedną z nich zamień kilka słów.",
+   "notatka": {
+    "pytanie": "Kto odwzajemnił uśmiech?",
+    "min": 5
+   },
+   "start": 1
+  },
+  {
+   "id": "lu-031",
+   "kat": "ludzie",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "S": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "zrzut"
+   ],
+   "wym": [],
+   "t": "Napisz komuś ze znajomych, co ostatnio zrobił dobrze.",
+   "autor": "Claude",
+   "hero": "Napisz trzem znajomym, co ostatnio zrobili dobrze.",
+   "start": 1
+  },
+  {
+   "id": "lu-032",
+   "kat": "ludzie",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "S": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Zapytaj sprzedawcę albo kuriera, jak mu mija dzień, i poczekaj na odpowiedź.",
+   "autor": "Claude",
+   "hero": "Zapytaj trzy obsługujące cię osoby, jak im mija dzień, i z każdą chwilę porozmawiaj.",
+   "notatka": {
+    "pytanie": "Co {usłyszałeś|usłyszałaś}?",
+    "min": 10
+   }
+  },
+  {
+   "id": "lu-033",
+   "kat": "ludzie",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "S": 1
+   },
+   "czas": 10,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Porozmawiaj z kimś i zadaj trzy pytania, zanim opowiesz coś o sobie.",
+   "autor": "Claude",
+   "hero": "Przez 15 minut rozmowy głównie pytaj i słuchaj. O sobie mów tylko wtedy, gdy ktoś zapyta.",
+   "notatka": {
+    "pytanie": "Czego nowego {dowiedziałeś|dowiedziałaś} się o tej osobie?",
+    "min": 15
+   }
+  },
+  {
+   "id": "lu-034",
+   "kat": "ludzie",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "S": 0.8,
+    "M": 0.2
+   },
+   "czas": 10,
+   "dowod": [
+    "zrzut"
+   ],
+   "wym": [],
+   "t": "Zostaw szczerą, dobrą opinię miejscu albo fachowcowi, którego lubisz.",
+   "autor": "Claude",
+   "hero": "Zostaw dobre opinie trzem miejscom albo fachowcom, których lubisz."
+  },
+  {
+   "id": "lu-035",
+   "kat": "ludzie",
+   "rytm": "d",
+   "i": 3,
+   "w": {
+    "S": 1
+   },
+   "czas": 10,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Przedstaw się komuś, kogo widujesz często, ale nie znasz imienia.",
+   "autor": "Claude",
+   "hero": "Poznaj z imienia dwie osoby, które często widujesz, i dowiedz się o każdej jednej rzeczy.",
+   "notatka": {
+    "pytanie": "Kogo {poznałeś|poznałaś}?",
+    "min": 5
+   }
+  },
+  {
+   "id": "lu-036",
+   "kat": "ludzie",
+   "rytm": "d",
+   "i": 3,
+   "w": {
+    "S": 1
+   },
+   "czas": 10,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Poproś kogoś o drobną pomoc albo radę w sprawie, którą zwykle załatwiasz {sam|sama}.",
+   "autor": "Claude",
+   "hero": "Poproś o radę kogoś, kogo podziwiasz, ale rzadko z nim rozmawiasz.",
+   "notatka": {
+    "pytanie": "O co {poprosiłeś|poprosiłaś} i co z tego wyszło?",
+    "min": 15
+   }
+  },
+  {
+   "id": "re-030",
+   "kat": "relacje",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "S": 0.6,
+    "M": 0.4
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Przypomnij komuś bliskiemu śmieszną sytuację, którą razem przeżyliście.",
+   "autor": "Claude",
+   "hero": "Zbierz od trzech bliskich osób ich ulubione wspólne wspomnienie.",
+   "notatka": {
+    "pytanie": "Jaka to była sytuacja?",
+    "min": 10
+   },
+   "start": 1
+  },
+  {
+   "id": "re-031",
+   "kat": "relacje",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "S": 0.7,
+    "C": 0.3
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Przytul kogoś bliskiego albo wyślij mu ciepłą wiadomość głosową.",
+   "autor": "Claude",
+   "hero": "Powiedz trzem bliskim osobom, za co je lubisz.",
+   "notatka": {
+    "pytanie": "Kto to był?",
+    "min": 2
+   },
+   "start": 1
+  },
+  {
+   "id": "re-032",
+   "kat": "relacje",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "S": 0.6,
+    "C": 0.4
+   },
+   "czas": 15,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [],
+   "t": "Zrób za kogoś z domowników jego obowiązek, nic nie mówiąc.",
+   "autor": "Claude",
+   "hero": "Zrób za domowników trzy ich obowiązki i nie przyznawaj się aż do jutra."
+  },
+  {
+   "id": "re-033",
+   "kat": "relacje",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "S": 0.6,
+    "M": 0.4
+   },
+   "czas": 20,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Zapytaj kogoś z rodziny o historię, której jeszcze nie znasz.",
+   "autor": "Claude",
+   "hero": "Nagraj albo spisz rodzinną historię, żeby się nie zgubiła.",
+   "heroCzas": 40,
+   "notatka": {
+    "pytanie": "O czym była ta historia?",
+    "min": 20
+   }
+  },
+  {
+   "id": "re-034",
+   "kat": "relacje",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "S": 0.7,
+    "M": 0.3
+   },
+   "czas": 10,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Umów się z kimś bliskim na konkretny dzień i godzinę, a nie na „kiedyś”.",
+   "autor": "Claude",
+   "hero": "Umów dwa spotkania z osobami, z którymi od dawna mówicie „musimy się zobaczyć”.",
+   "notatka": {
+    "pytanie": "Z kim i kiedy się widzicie?",
+    "min": 5
+   }
+  },
+  {
+   "id": "re-035",
+   "kat": "relacje",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "S": 0.5,
+    "M": 0.5
+   },
+   "czas": 10,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Zapisz w kalendarzu urodziny trzech osób, o których zdarza ci się zapomnieć.",
+   "autor": "Claude",
+   "hero": "Zapisz urodziny dziesięciu osób i przy każdej dodaj pomysł na prezent.",
+   "notatka": {
+    "pytanie": "Czyje urodziny {zapisałeś|zapisałaś}?",
+    "min": 5
+   }
+  },
+  {
+   "id": "ru-030",
+   "kat": "ruch",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "B": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Puść jedną piosenkę i ruszaj się, dopóki się nie skończy.",
+   "autor": "Claude",
+   "hero": "Puść cztery piosenki i ruszaj się bez przerwy.",
+   "heroCzas": 15,
+   "notatka": {
+    "pytanie": "Co leciało?",
+    "min": 2
+   },
+   "start": 1
+  },
+  {
+   "id": "ru-031",
+   "kat": "ruch",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "B": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "stoper"
+   ],
+   "wym": [],
+   "t": "Rozciągnij plecy, kark i ramiona przez 5 minut.",
+   "autor": "Claude",
+   "hero": "Rozciągaj całe ciało przez 20 minut.",
+   "heroCzas": 20,
+   "start": 1
+  },
+  {
+   "id": "ru-032",
+   "kat": "ruch",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "B": 0.8,
+    "M": 0.2
+   },
+   "czas": 10,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [
+    "zewn"
+   ],
+   "t": "Przejdź się 10 minut wokół domu albo pracy, bez konkretnego celu.",
+   "autor": "Claude",
+   "hero": "Zrób dziś trzy 10-minutowe spacery: rano, w południe i wieczorem.",
+   "heroCzas": 30,
+   "start": 1
+  },
+  {
+   "id": "ru-033",
+   "kat": "ruch",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "B": 0.7,
+    "M": 0.3
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Stań na jednej nodze przy myciu zębów: minuta na lewej, minuta na prawej.",
+   "autor": "Claude",
+   "hero": "Sprawdź, ile ustoisz na jednej nodze z zamkniętymi oczami. Trzy próby, blisko ściany.",
+   "notatka": {
+    "pytanie": "Która noga jest lepsza?",
+    "min": 3
+   }
+  },
+  {
+   "id": "ru-034",
+   "kat": "ruch",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "B": 1
+   },
+   "czas": 20,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [
+    "zewn"
+   ],
+   "t": "Wejdź dziś pieszo na najwyższy punkt, jaki masz w pobliżu: schody, wzniesienie albo wieżę.",
+   "autor": "Claude",
+   "hero": "Wejdź na najwyższy punkt w okolicy dwa razy z rzędu."
+  },
+  {
+   "id": "ru-035",
+   "kat": "ruch",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "B": 0.8,
+    "C": 0.2
+   },
+   "czas": 20,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Potańcz albo poćwicz z filmikiem, którego jeszcze nie {znałeś|znałaś}.",
+   "autor": "Claude",
+   "hero": "Naucz się krótkiego układu tanecznego i nagraj swoją wersję.",
+   "heroCzas": 45,
+   "notatka": {
+    "pytanie": "Co to był za trening?",
+    "min": 5
+   }
+  },
+  {
+   "id": "ru-036",
+   "kat": "ruch",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "B": 0.8,
+    "A": 0.2
+   },
+   "czas": 30,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [
+    "zewn"
+   ],
+   "t": "Załatw pieszo jedną sprawę, na którą zwykle jeździsz.",
+   "autor": "Claude",
+   "hero": "Cały dzień poruszaj się tylko pieszo albo rowerem."
+  },
+  {
+   "id": "te-030",
+   "kat": "telefon",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "M": 1
+   },
+   "czas": 10,
+   "dowod": [
+    "stoper"
+   ],
+   "wym": [],
+   "t": "Odłóż telefon ekranem do dołu i przez 10 minut nie rób niczego.",
+   "autor": "Claude",
+   "hero": "Przez 30 minut siedź bez telefonu, muzyki i telewizora.",
+   "heroCzas": 30,
+   "start": 1
+  },
+  {
+   "id": "te-031",
+   "kat": "telefon",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "M": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Wypisz się z trzech newsletterów albo przestań obserwować trzy konta, które nic ci nie dają.",
+   "autor": "Claude",
+   "hero": "Wypisz się z dziesięciu newsletterów albo kont, które nic ci nie dają.",
+   "notatka": {
+    "pytanie": "Co {usunąłeś|usunęłaś}?",
+    "min": 5
+   },
+   "start": 1
+  },
+  {
+   "id": "te-032",
+   "kat": "telefon",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "M": 0.7,
+    "C": 0.3
+   },
+   "czas": 5,
+   "dowod": [
+    "zrzut"
+   ],
+   "wym": [],
+   "t": "Zmień tapetę telefonu na zdjęcie, które przypomina ci coś dobrego.",
+   "autor": "Claude",
+   "hero": "Uporządkuj cały ekran główny: zostaw tylko to, czego naprawdę używasz.",
+   "start": 1
+  },
+  {
+   "id": "te-033",
+   "kat": "telefon",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "M": 1
+   },
+   "czas": 30,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [
+    "zewn"
+   ],
+   "t": "Jedź albo idź gdzieś dzisiaj bez słuchawek i bez patrzenia w telefon.",
+   "autor": "Claude",
+   "hero": "Przez cały dzień w drodze nie wyjmuj telefonu.",
+   "notatka": {
+    "pytanie": "Co {zauważyłeś|zauważyłaś} po drodze?",
+    "min": 15
+   }
+  },
+  {
+   "id": "te-034",
+   "kat": "telefon",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "M": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "zrzut"
+   ],
+   "wym": [],
+   "t": "Ustaw limit czasu na aplikację, która zabiera ci go najwięcej.",
+   "autor": "Claude",
+   "hero": "Ustaw limity na trzy aplikacje i nie przedłużaj ich dzisiaj ani razu."
+  },
+  {
+   "id": "te-035",
+   "kat": "telefon",
+   "rytm": "d",
+   "i": 3,
+   "w": {
+    "M": 1
+   },
+   "czas": 120,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Ustal dziś dwie pory na sprawdzanie wiadomości. Poza nimi telefon leży.",
+   "autor": "Claude",
+   "hero": "Sprawdź dziś wiadomości tylko raz, wieczorem.",
+   "notatka": {
+    "pytanie": "Jak poszło?",
+    "min": 15
+   }
+  },
+  {
+   "id": "na-030",
+   "kat": "nauka",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "M": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Znajdź znaczenie jednego słowa, którego nie jesteś {pewien|pewna}, i użyj go w zdaniu.",
+   "autor": "Claude",
+   "hero": "Znajdź pięć rzadkich słów i ułóż z nich krótką historyjkę.",
+   "notatka": {
+    "pytanie": "Zapisz to zdanie.",
+    "min": 10
+   },
+   "start": 1
+  },
+  {
+   "id": "na-031",
+   "kat": "nauka",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "M": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Policz w pamięci od 100 w dół co 7. Bez kalkulatora.",
+   "autor": "Claude",
+   "hero": "Policz w pamięci od 300 w dół co 7, na głos.",
+   "notatka": {
+    "pytanie": "Do ilu {doszedłeś|doszłaś}?",
+    "min": 1
+   },
+   "start": 1
+  },
+  {
+   "id": "na-032",
+   "kat": "nauka",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "M": 1
+   },
+   "czas": 10,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Przeczytaj artykuł na temat, o którym nic nie wiesz.",
+   "autor": "Claude",
+   "hero": "Przeczytaj trzy artykuły na temat, o którym nic nie wiesz, i wyjaśnij go komuś.",
+   "heroCzas": 40,
+   "notatka": {
+    "pytanie": "Co cię zaskoczyło?",
+    "min": 15
+   }
+  },
+  {
+   "id": "na-033",
+   "kat": "nauka",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "M": 1
+   },
+   "czas": 15,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Zapisz z pamięci wszystkie województwa. Potem sprawdź, ile {trafiłeś|trafiłaś}.",
+   "autor": "Claude",
+   "hero": "Zapisz z pamięci 25 stolic Europy, a potem sprawdź.",
+   "notatka": {
+    "pytanie": "Ile było dobrze i czego zabrakło?",
+    "min": 5
+   }
+  },
+  {
+   "id": "na-034",
+   "kat": "nauka",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "M": 0.8,
+    "C": 0.2
+   },
+   "czas": 15,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Naucz się powiedzieć „dzień dobry”, „dziękuję” i „smacznego” w trzech nowych językach.",
+   "autor": "Claude",
+   "hero": "Naucz się przedstawić w dwóch nowych językach i nagraj się.",
+   "notatka": {
+    "pytanie": "Jakie języki {wybrałeś|wybrałaś}?",
+    "min": 5
+   }
+  },
+  {
+   "id": "na-035",
+   "kat": "nauka",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "M": 1
+   },
+   "czas": 20,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Znajdź w domu rzecz, której działania nie rozumiesz, i dowiedz się, jak działa.",
+   "autor": "Claude",
+   "hero": "Dowiedz się, jak działa jakaś rzecz z domu, i wyjaśnij to komuś w trzech zdaniach.",
+   "notatka": {
+    "pytanie": "Wyjaśnij to w jednym zdaniu.",
+    "min": 20
+   }
+  },
+  {
+   "id": "kr-030",
+   "kat": "kreat",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "C": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [],
+   "t": "Narysuj jedną linią, bez odrywania ręki, to, co leży przed tobą.",
+   "autor": "Claude",
+   "hero": "Narysuj jedną linią portret osoby, z którą mieszkasz albo pracujesz.",
+   "start": 1
+  },
+  {
+   "id": "kr-031",
+   "kat": "kreat",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "C": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Wymyśl nazwę i hasło reklamowe dla najnudniejszej rzeczy w twoim domu.",
+   "autor": "Claude",
+   "hero": "Nagraj reklamę najnudniejszej rzeczy w twoim domu i pokaż ją komuś.",
+   "notatka": {
+    "pytanie": "Jak brzmi hasło?",
+    "min": 5
+   },
+   "start": 1
+  },
+  {
+   "id": "kr-032",
+   "kat": "kreat",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "C": 0.8,
+    "A": 0.2
+   },
+   "czas": 10,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [],
+   "t": "Zrób pięć zdjęć rzeczy w tym samym kolorze.",
+   "autor": "Claude",
+   "hero": "Zrób zdjęcia rzeczy w siedmiu kolorach tęczy.",
+   "start": 1
+  },
+  {
+   "id": "kr-033",
+   "kat": "kreat",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "C": 1
+   },
+   "czas": 10,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Napisz historię w dokładnie sześciu słowach.",
+   "autor": "Claude",
+   "hero": "Napisz pięć historii po sześć słów i pokaż komuś najlepszą.",
+   "notatka": {
+    "pytanie": "Twoja historia:",
+    "min": 15
+   }
+  },
+  {
+   "id": "kr-034",
+   "kat": "kreat",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "C": 1
+   },
+   "czas": 20,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [],
+   "t": "Złóż z papieru coś, czego jeszcze nie {składałeś|składałaś}.",
+   "autor": "Claude",
+   "hero": "Złóż z papieru pięć różnych rzeczy i postaw je razem.",
+   "heroCzas": 45
+  },
+  {
+   "id": "kr-035",
+   "kat": "kreat",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "C": 0.7,
+    "M": 0.3
+   },
+   "czas": 15,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Zapisz dziesięć pomysłów, nawet głupich, na jedną rzecz do poprawienia w swoim dniu.",
+   "autor": "Claude",
+   "hero": "Zapisz dwadzieścia pomysłów i jeden wprowadź jeszcze dziś.",
+   "notatka": {
+    "pytanie": "Który pomysł jest najlepszy?",
+    "min": 10
+   }
+  },
+  {
+   "id": "ok-030",
+   "kat": "okolica",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "A": 0.7,
+    "M": 0.3
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Wyjrzyj przez okno i znajdź trzy rzeczy, których nigdy nie {zauważyłeś|zauważyłaś}.",
+   "autor": "Claude",
+   "hero": "Obejdź swój blok albo dom dookoła i znajdź pięć rzeczy, których nigdy nie {zauważyłeś|zauważyłaś}.",
+   "notatka": {
+    "pytanie": "Co {znalazłeś|znalazłaś}?",
+    "min": 10
+   },
+   "start": 1
+  },
+  {
+   "id": "ok-031",
+   "kat": "okolica",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "A": 0.6,
+    "M": 0.4
+   },
+   "czas": 10,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Znajdź na mapie miejsce do 20 km od domu, w którym nigdy nie {byłeś|byłaś}, i zapisz, po co tam pojechać.",
+   "autor": "Claude",
+   "hero": "Zaplanuj pół dnia w miejscu do 20 km od domu i wpisz datę do kalendarza.",
+   "notatka": {
+    "pytanie": "Jakie to miejsce i dlaczego?",
+    "min": 10
+   },
+   "start": 1
+  },
+  {
+   "id": "ok-032",
+   "kat": "okolica",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "A": 1
+   },
+   "czas": 20,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [
+    "zewn"
+   ],
+   "t": "Przejdź się ulicą albo drogą w okolicy, którą jeszcze nigdy nie {szedłeś|szłaś}.",
+   "autor": "Claude",
+   "hero": "Przejdź się trzema ulicami albo drogami, którymi nigdy nie {szedłeś|szłaś}.",
+   "heroCzas": 45
+  },
+  {
+   "id": "ok-033",
+   "kat": "okolica",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "A": 0.7,
+    "M": 0.3
+   },
+   "czas": 30,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [
+    "zewn"
+   ],
+   "t": "Znajdź w okolicy ślad dawnych czasów: starą tablicę, kapliczkę, szyld albo datę na murze.",
+   "autor": "Claude",
+   "hero": "Znajdź trzy ślady dawnych czasów i dowiedz się czegoś o jednym z nich."
+  },
+  {
+   "id": "ok-034",
+   "kat": "okolica",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "A": 0.7,
+    "C": 0.3
+   },
+   "czas": 20,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [
+    "zewn"
+   ],
+   "t": "Zrób zdjęcie swojej okolicy tak, jakby miało trafić na pocztówkę.",
+   "autor": "Claude",
+   "hero": "Zrób cztery zdjęcia na pocztówki ze swojej okolicy i jedną wyślij komuś."
+  },
+  {
+   "id": "po-030",
+   "kat": "porzadek",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "M": 0.5,
+    "B": 0.5
+   },
+   "czas": 5,
+   "dowod": [
+    "stoper"
+   ],
+   "wym": [],
+   "t": "Nastaw 5 minut i sprzątaj jedno miejsce, dopóki nie zadzwoni.",
+   "autor": "Claude",
+   "hero": "Nastaw 5 minut cztery razy: cztery miejsca, jedno po drugim.",
+   "heroCzas": 20,
+   "start": 1
+  },
+  {
+   "id": "po-031",
+   "kat": "porzadek",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "M": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [],
+   "t": "Wyrzuć z portfela, torby albo kieszeni wszystko, co niepotrzebne.",
+   "autor": "Claude",
+   "hero": "Opróżnij całą torbę albo plecak i schowaj tylko to, czego używasz.",
+   "start": 1
+  },
+  {
+   "id": "po-032",
+   "kat": "porzadek",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "M": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Zrób od razu jedną rzecz, która zajmuje mniej niż dwie minuty, a ciągle ją odkładasz.",
+   "autor": "Claude",
+   "hero": "Zrób pięć dwuminutowych rzeczy, które odkładasz.",
+   "notatka": {
+    "pytanie": "Co to było?",
+    "min": 5
+   },
+   "start": 1
+  },
+  {
+   "id": "po-033",
+   "kat": "porzadek",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "M": 1
+   },
+   "czas": 15,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [],
+   "t": "Sprawdź daty ważności w lodówce albo apteczce i pozbądź się tego, co przeterminowane.",
+   "autor": "Claude",
+   "hero": "Sprawdź lodówkę, szafki i apteczkę. Leki po terminie oddaj do apteki.",
+   "heroCzas": 40
+  },
+  {
+   "id": "po-034",
+   "kat": "porzadek",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "M": 1
+   },
+   "czas": 15,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Przejrzyj swoje stałe opłaty i znajdź jedną, z której możesz zrezygnować albo ją obniżyć.",
+   "autor": "Claude",
+   "hero": "Zrezygnuj dziś z jednej niepotrzebnej opłaty albo ją obniż.",
+   "notatka": {
+    "pytanie": "Co {sprawdziłeś|sprawdziłaś}? Bez kwot.",
+    "min": 5
+   }
+  },
+  {
+   "id": "pr-040",
+   "kat": "natura",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "A": 0.5,
+    "M": 0.5
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Otwórz okno, zamknij oczy i przez 2 minuty słuchaj. Zapisz wszystkie dźwięki.",
+   "autor": "Claude",
+   "hero": "Posłuchaj okolicy o trzech różnych porach dnia i porównaj, co słychać.",
+   "notatka": {
+    "pytanie": "Co było słychać?",
+    "min": 10
+   },
+   "start": 1
+  },
+  {
+   "id": "pr-041",
+   "kat": "natura",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "M": 0.6,
+    "A": 0.4
+   },
+   "czas": 5,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [],
+   "t": "Zajmij się rośliną w domu albo okolicy: podlej ją, oczyść liście albo sprawdź, jak się nazywa.",
+   "autor": "Claude",
+   "hero": "Zajmij się wszystkimi roślinami w domu i dowiedz się, czego każda potrzebuje.",
+   "start": 1
+  },
+  {
+   "id": "pr-042",
+   "kat": "natura",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "A": 0.6,
+    "M": 0.4
+   },
+   "czas": 20,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [
+    "zewn"
+   ],
+   "t": "Rozpoznaj trzy drzewa w okolicy po korze, gałęziach albo pąkach.",
+   "autor": "Claude",
+   "hero": "Rozpoznaj siedem gatunków drzew w okolicy.",
+   "notatka": {
+    "pytanie": "Jakie to drzewa?",
+    "min": 5
+   }
+  },
+  {
+   "id": "pr-043",
+   "kat": "natura",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "A": 0.5,
+    "B": 0.5
+   },
+   "czas": 20,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [
+    "zewn"
+   ],
+   "t": "Znajdź na śniegu albo w błocie ślady zwierząt i spróbuj zgadnąć, czyje są.",
+   "autor": "Claude",
+   "hero": "Idź za jednym tropem tak daleko, jak się bezpiecznie da.",
+   "mies": [
+    12,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "pr-044",
+   "kat": "natura",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "A": 0.6,
+    "B": 0.4
+   },
+   "czas": 30,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [
+    "zewn"
+   ],
+   "t": "Idź na zimowy spacer i wróć na coś gorącego.",
+   "autor": "Claude",
+   "hero": "Zrób godzinny zimowy spacer z termosem i wypij coś ciepłego na dworze.",
+   "heroCzas": 60,
+   "mies": [
+    12,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "dz-040",
+   "kat": "dziwne",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "C": 0.6,
+    "S": 0.4
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Nadaj imię jednemu sprzętowi w domu i przedstaw go domownikom albo znajomym.",
+   "autor": "Claude",
+   "hero": "Nadaj imiona pięciu sprzętom i wymyśl, kto z kim się nie lubi.",
+   "notatka": {
+    "pytanie": "Jak się nazywa i kim jest?",
+    "min": 5
+   },
+   "start": 1
+  },
+  {
+   "id": "dz-041",
+   "kat": "dziwne",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "C": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Opisz swój poranek głosem komentatora sportowego.",
+   "autor": "Claude",
+   "hero": "Skomentuj na żywo, jak sprawozdawca, czyjeś gotowanie albo sprzątanie.",
+   "notatka": {
+    "pytanie": "Najlepszy fragment komentarza:",
+    "min": 10
+   },
+   "start": 1
+  },
+  {
+   "id": "dz-042",
+   "kat": "dziwne",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "C": 0.7,
+    "A": 0.3
+   },
+   "czas": 10,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Wymyśl absurdalne święto obchodzone tylko dzisiaj i uczcij je.",
+   "autor": "Claude",
+   "hero": "Wymyśl święto na dziś i namów kogoś do wspólnego świętowania.",
+   "notatka": {
+    "pytanie": "Co dziś obchodzimy?",
+    "min": 5
+   }
+  },
+  {
+   "id": "dz-043",
+   "kat": "dziwne",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "C": 0.6,
+    "S": 0.4
+   },
+   "czas": 15,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [],
+   "t": "Ubierz dziś jedną rzecz, której normalnie byś nie {założył|założyła}, i sprawdź, czy ktoś zauważy.",
+   "autor": "Claude",
+   "hero": "Skompletuj cały strój z rzeczy, których od roku nie {nosiłeś|nosiłaś}."
+  },
+  {
+   "id": "dz-044",
+   "kat": "dziwne",
+   "rytm": "d",
+   "i": 2,
+   "w": {
+    "M": 0.6,
+    "C": 0.4
+   },
+   "czas": 10,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [
+    "intens"
+   ],
+   "t": "Przejdź przez pokój, udając, że podłoga to lawa.",
+   "autor": "Claude",
+   "hero": "Zbuduj z poduszek tor przeszkód „podłoga to lawa” i zaproś do niego kogoś."
+  },
+  {
+   "id": "ds-030",
+   "kat": "siebie",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "M": 0.3
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Zapisz jedną rzecz, z której jesteś z siebie {dumny|dumna} w tym tygodniu.",
+   "autor": "Claude",
+   "hero": "Zapisz pięć rzeczy, z których jesteś {dumny|dumna} w tym roku.",
+   "notatka": {
+    "pytanie": "Z czego jesteś {dumny|dumna}?",
+    "min": 10
+   },
+   "start": 1
+  },
+  {
+   "id": "ds-031",
+   "kat": "siebie",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "M": 0.4
+   },
+   "czas": 10,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Odmów dziś jednej rzeczy, na którą nie masz ochoty i której nie musisz robić.",
+   "autor": "Claude",
+   "hero": "Zwolnij sobie dziś godzinę: przełóż albo odwołaj coś, co może poczekać.",
+   "notatka": {
+    "pytanie": "Czemu {powiedziałeś|powiedziałaś} „nie”?",
+    "min": 8
+   }
+  },
+  {
+   "id": "ds-032",
+   "kat": "siebie",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "C": 0.3
+   },
+   "czas": 10,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Wróć do piosenki, filmu albo gry, które {uwielbiałeś|uwielbiałaś} jako {nastolatek|nastolatka}.",
+   "autor": "Claude",
+   "hero": "Spędź godzinę z czymś, co {uwielbiałeś|uwielbiałaś} jako {nastolatek|nastolatka}.",
+   "heroCzas": 60,
+   "notatka": {
+    "pytanie": "Co to było?",
+    "min": 5
+   },
+   "start": 1
+  },
+  {
+   "id": "ny-001",
+   "kat": "siebie",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "M": 0.5
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Zapisz jedną rzecz z zeszłego roku, którą chcesz zabrać ze sobą w nowy.",
+   "autor": "Claude",
+   "hero": "Zapisz trzy rzeczy, które zabierasz z zeszłego roku, i jedną, którą zostawiasz.",
+   "notatka": {
+    "pytanie": "Co zabierasz?",
+    "min": 10
+   },
+   "start": 1,
+   "mies": [
+    1
+   ]
+  },
+  {
+   "id": "ny-002",
+   "kat": "porzadek",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "M": 1
+   },
+   "czas": 10,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Zamiast wielkiego postanowienia wybierz jedną rzecz na 2 minuty dziennie i zrób ją dziś pierwszy raz.",
+   "autor": "Claude",
+   "hero": "Wybierz dwie małe rzeczy na co dzień i zaplanuj, po czym je robisz, np. po myciu zębów.",
+   "notatka": {
+    "pytanie": "Co {wybrałeś|wybrałaś}?",
+    "min": 5
+   },
+   "start": 1,
+   "mies": [
+    1
+   ]
+  },
+  {
+   "id": "ny-003",
+   "kat": "relacje",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "S": 0.8,
+    "M": 0.2
+   },
+   "czas": 5,
+   "dowod": [
+    "zrzut"
+   ],
+   "wym": [],
+   "t": "Napisz życzenia noworoczne komuś, z kim w zeszłym roku prawie nie {miałeś|miałaś} kontaktu.",
+   "autor": "Claude",
+   "hero": "Zadzwoń z życzeniami do trzech osób, z którymi w zeszłym roku prawie nie {miałeś|miałaś} kontaktu.",
+   "start": 1,
+   "mies": [
+    1
+   ]
+  },
+  {
+   "id": "ny-004",
+   "kat": "kreat",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "C": 0.7,
+    "M": 0.3
+   },
+   "czas": 15,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [],
+   "t": "Wymyśl hasło swojego roku i zapisz je tam, gdzie będziesz je widzieć.",
+   "autor": "Claude",
+   "hero": "Zrób plakat albo kolaż ze swoimi planami na ten rok.",
+   "heroCzas": 60,
+   "mies": [
+    1
+   ]
+  },
+  {
+   "id": "ny-005",
+   "kat": "okolica",
+   "rytm": "d",
+   "i": 1,
+   "w": {
+    "A": 1
+   },
+   "czas": 10,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Zrób listę trzech miejsc w okolicy, które odwiedzisz w tym roku.",
+   "autor": "Claude",
+   "hero": "Zrób listę dwunastu miejsc, po jednym na każdy miesiąc.",
+   "notatka": {
+    "pytanie": "Jakie to miejsca?",
+    "min": 10
+   },
+   "mies": [
+    1
+   ]
+  },
+  {
+   "id": "ny-020",
+   "kat": "siebie",
+   "rytm": "t",
+   "i": 1,
+   "w": {
+    "M": 0.5
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Przez 3 dni zrób tę samą małą rzecz, którą chcesz robić częściej w tym roku.",
+   "autor": "Claude",
+   "kroki": 3,
+   "notatka": {
+    "pytanie": "Co dziś {zrobiłeś|zrobiłaś}?",
+    "min": 5
+   },
+   "mies": [
+    1
+   ]
+  },
+  {
+   "id": "ru-040",
+   "kat": "ruch",
+   "rytm": "t",
+   "i": 1,
+   "w": {
+    "B": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Trzy razy w tym tygodniu rozruszaj się przez 5 minut: taniec, rozciąganie albo schody.",
+   "autor": "Claude",
+   "kroki": 3,
+   "notatka": {
+    "pytanie": "Jak się {ruszałeś|ruszałaś}?",
+    "min": 3
+   }
+  },
+  {
+   "id": "te-040",
+   "kat": "telefon",
+   "rytm": "t",
+   "i": 1,
+   "w": {
+    "M": 1
+   },
+   "czas": 10,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [],
+   "t": "Trzy razy w tym tygodniu wypij kawę albo herbatę bez telefonu.",
+   "autor": "Claude",
+   "kroki": 3
+  },
+  {
+   "id": "lu-040",
+   "kat": "ludzie",
+   "rytm": "t",
+   "i": 1,
+   "w": {
+    "S": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Trzy razy w tym tygodniu powiedz komuś konkretny komplement.",
+   "autor": "Claude",
+   "kroki": 3,
+   "notatka": {
+    "pytanie": "Co {powiedziałeś|powiedziałaś}?",
+    "min": 8
+   }
+  },
+  {
+   "id": "re-040",
+   "kat": "relacje",
+   "rytm": "t",
+   "i": 1,
+   "w": {
+    "S": 0.6,
+    "M": 0.4
+   },
+   "czas": 10,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Dwa razy w tym tygodniu daj komuś bliskiemu 10 minut pełnej uwagi, bez telefonu.",
+   "autor": "Claude",
+   "kroki": 2,
+   "notatka": {
+    "pytanie": "Z kim i o czym?",
+    "min": 8
+   }
+  },
+  {
+   "id": "kr-040",
+   "kat": "kreat",
+   "rytm": "t",
+   "i": 1,
+   "w": {
+    "C": 1
+   },
+   "czas": 5,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [],
+   "t": "Trzy razy w tym tygodniu narysuj coś w 5 minut. Nie musi być ładne.",
+   "autor": "Claude",
+   "kroki": 3
+  },
+  {
+   "id": "po-040",
+   "kat": "porzadek",
+   "rytm": "t",
+   "i": 2,
+   "w": {
+    "M": 0.5,
+    "B": 0.5
+   },
+   "czas": 10,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [],
+   "t": "Trzy razy w tym tygodniu pozbądź się pięciu rzeczy, których nie używasz.",
+   "autor": "Claude",
+   "kroki": 3
+  },
+  {
+   "id": "ok-040",
+   "kat": "okolica",
+   "rytm": "t",
+   "i": 2,
+   "w": {
+    "A": 1
+   },
+   "czas": 30,
+   "dowod": [
+    "zdjecie"
+   ],
+   "wym": [
+    "zewn"
+   ],
+   "t": "Odwiedź w tym tygodniu dwa miejsca w okolicy, w których nigdy nie {byłeś|byłaś}.",
+   "autor": "Claude",
+   "kroki": 2
+  },
+  {
+   "id": "na-040",
+   "kat": "nauka",
+   "rytm": "t",
+   "i": 2,
+   "w": {
+    "M": 1
+   },
+   "czas": 15,
+   "dowod": [
+    "notatka"
+   ],
+   "wym": [],
+   "t": "Trzy razy w tym tygodniu dowiedz się czegoś o tym samym nowym temacie.",
+   "autor": "Claude",
+   "kroki": 3,
+   "notatka": {
+    "pytanie": "Czego {dowiedziałeś|dowiedziałaś} się dziś?",
+    "min": 15
    }
   }
  ]

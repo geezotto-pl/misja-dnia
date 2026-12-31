@@ -1,6 +1,6 @@
 # Misja Dnia
 
-Prototyp kreatora postaci aplikacji „Misja Dnia” (roboczo: Sidequest): codzienne misje rozwojowe dopasowane do profilu gracza.
+„Misja Dnia” (roboczo: Sidequest): codzienne misje rozwojowe dopasowane do profilu gracza. Wersja 2.0 (31.12.2026).
 
 Aplikacja: https://geezotto-pl.github.io/misja-dnia/
 
