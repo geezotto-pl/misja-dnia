@@ -4,9 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Misja Dnia</title>
+<meta name="description" content="Codziennie jedno małe zadanie, które wyciąga cię z rutyny. Dopasowane do tego, kim jesteś.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Misja Dnia">
+<meta property="og:description" content="Codziennie jedno małe zadanie, które wyciąga cię z rutyny. Dopasowane do tego, kim jesteś.">
+<meta property="og:url" content="https://geezotto-pl.github.io/misja-dnia/">
+<meta property="og:image" content="https://geezotto-pl.github.io/misja-dnia/podglad.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pl_PL">
 <meta name="theme-color" content="#1B4332">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="szlak-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Misja Dnia">
@@ -471,7 +480,7 @@ function pick(name,val,multi){
 var R={};
 R.welcome=function(){
   return '<div class="page" style="text-align:center">'+
-  '<div class="welcome-art"><img src="icon-192.png" width="120" height="120" alt=""></div>'+
+  '<div class="welcome-art"><img src="szlak-192.png" width="120" height="120" alt=""></div>'+
   '<h1>Misja Dnia</h1>'+
   '<p class="lead">Codziennie jedno małe zadanie, które wyciąga cię z rutyny. Dopasowane do tego, kim jesteś.</p>'+
   '<p class="small">Najpierw stworzymy twoją kartę podróżnika. To zajmie 1–4 minuty.</p>'+
@@ -508,7 +517,7 @@ function installIntro(){
 }
 R.name=function(){
   return head()+'<div class="page"><h2>Jak masz na imię?</h2><p class="lead">Albo jaki nick ma mieć twoja postać.</p>'+
-  '<input type="text" id="nick" maxlength="20" placeholder="np. Maciek" value="'+esc(D.nick||"")+'" oninput="D.nick=this.value;save();chk()">'+
+  '<input type="text" id="nick" maxlength="20" placeholder="np. Ola" value="'+esc(D.nick||"")+'" oninput="D.nick=this.value;save();chk()">'+
   '<span class="lbl">Jak się do ciebie zwracać?</span>'+chips("form",[["m","🧔 Podróżnik"],["f","👩 Podróżniczka"]])+
   '</div>'+bar("Dalej",!(D.nick&&D.nick.trim()&&D.form));
 };
@@ -516,12 +525,12 @@ function chk(){var b=document.getElementById("nextBtn");if(b&&S.step==="name")b.
 R.age=function(){
   return head()+'<div class="page"><h2>Ile masz lat?</h2><p class="lead">Wystarczy przedział.</p>'+
   '<div class="opts">'+[["18","18–24"],["25","25–34"],["35","35–49"],["50","50–64"],["65","65+"]].map(function(o){
-    return '<button class="opt'+(D.age===o[0]?" on":"")+'" onclick="D.age=\''+o[0]+'\';save();setTimeout(next,180);render()"><b>'+o[1]+'</b></button>'}).join("")+'</div></div>';
+    return '<button class="opt'+(D.age===o[0]?" on":"")+'" onclick="D.age=\''+o[0]+'\';save();nextSoon(180);render()"><b>'+o[1]+'</b></button>'}).join("")+'</div></div>';
 };
 R.place=function(){
   return head()+'<div class="page"><h2>Gdzie mieszkasz?</h2><p class="lead">Żeby misje pasowały do okolicy.</p>'+
   '<div class="opts">'+[["city","🏙️","Duże miasto"],["town","🏘️","Małe miasto"],["village","🌾","Wieś"]].map(function(o){
-    return '<button class="opt'+(D.place===o[0]?" on":"")+'" onclick="D.place=\''+o[0]+'\';save();setTimeout(next,180);render()"><span class="em">'+o[1]+'</span><b>'+o[2]+'</b></button>'}).join("")+'</div></div>';
+    return '<button class="opt'+(D.place===o[0]?" on":"")+'" onclick="D.place=\''+o[0]+'\';save();nextSoon(180);render()"><span class="em">'+o[1]+'</span><b>'+o[2]+'</b></button>'}).join("")+'</div></div>';
 };
 R.time=function(){
   return head()+'<div class="page"><h2>Ile czasu dziennie?</h2><p class="lead">Ile możesz dać jednej misji.</p>'+
@@ -566,7 +575,9 @@ function renderTot(i){
   '<div class="scale">'+dots+'</div><div class="scale-cap"><span>zdecydowanie</span><span>pół na pół</span><span>zdecydowanie</span></div>'+
   '</div>';
 }
-function setTot(i,x){D.tot=D.tot||{};D.tot[i]=x;delete D.comfort;save();render();setTimeout(next,260)}
+/* podwójne stuknięcie nie może przeskoczyć pytania */
+var NT=null;function nextSoon(ms,fn){var st=S.step;if(NT===st)return;NT=st;setTimeout(function(){NT=null;if(S.step===st)(fn||next)()},ms)}
+function setTot(i,x){D.tot=D.tot||{};D.tot[i]=x;delete D.comfort;save();render();nextSoon(260)}
 R.sceneIntro=function(){
   return head()+'<div class="page"><h2>Ile by cię to kosztowało?</h2>'+
   '<p class="lead">Za chwilę 10 krótkich scenek. Przy każdej zaznacz, jak bardzo to dla ciebie wyzwanie.</p>'+
@@ -582,10 +593,10 @@ function renderScene(i){
   '</div>';
 }
 function setSc(i,v){D.sc=D.sc||{};D.sc[i]=v;save();render();
-  setTimeout(function(){
+  nextSoon(260,function(){
     if(S.editScenes&&i===SCENES.length-1){finishSceneEdit();return}
     if(S.editScenes){S.step="sc"+(i+1);render();window.scrollTo(0,0);return}
-    next()},260)}
+    next()})}
 R.goals=function(){
   var g=D.goals||[];
   return head()+'<div class="page"><h2>Co chcesz zmienić?</h2><p class="lead">Wybierz od 1 do 3 celów.</p><div class="opts">'+
@@ -729,7 +740,7 @@ R.card=function(){
   ms.map(function(x){var o=level(effDiff(x.m,avg));
     return '<div class="mission '+x.l.c+'"><div class="t">'+gtxt(x.m.t)+'</div><span class="lvl '+x.l.c+'">Dla ciebie: '+x.l.n+'</span>'+
     (o.c!==x.l.c?'<div class="cmp">Dla przeciętnej osoby byłaby: '+o.n.toLowerCase()+'</div>':'')+'</div>'}).join("")+'</div>';
-  if(S.step==="card")h+='<div style="height:16px"></div><button class="opt'+(!D.shareOff?" on":"")+'" onclick="D.shareOff=!D.shareOff;save();render()"><span class="em">📤</span><span><b>Pomagam w testach '+(!D.shareOff?"✓":"")+'</b><span class="s">Imię, wiek, typ okolicy, strefy komfortu, cele, misje, oceny i punkty trafiają do arkusza Maćka. Bez zdjęć i lokalizacji. Notatka tylko, gdy zaznaczysz to przy ocenie. Stuknij, żeby wyłączyć.</span></span></button><div style="height:12px"></div><button class="btn main" onclick="startGame()">🚀 Zaczynam grę</button>';
+  if(S.step==="card")h+='<div style="height:16px"></div><button class="opt'+(!D.shareOff?" on":"")+'" onclick="D.shareOff=!D.shareOff;save();render()"><span class="em">📤</span><span><b>Pomagam w testach '+(!D.shareOff?"✓":"")+'</b><span class="s">Imię, wiek, typ okolicy, strefy komfortu, cele, misje, oceny i punkty trafiają do Maćka, autora aplikacji. Bez zdjęć i lokalizacji. Notatka tylko, gdy zaznaczysz to przy ocenie. Stuknij, żeby wyłączyć.</span></span></button><div style="height:12px"></div><button class="btn main" onclick="startGame()">🚀 Zaczynam grę</button>';
   if(!D.g)h+='<hr class="sep"><div class="sec"><h3>Czy to ty?</h3><p class="small">Oceń, jak bardzo karta do ciebie pasuje. To bardzo pomoże w testach.</p>'+
   '<div class="rate">'+["😕","🙁","😐","🙂","🤩"].map(function(e,i){return '<button class="'+(D.rating===i+1?"on":"")+'" onclick="D.rating='+(i+1)+';save();render()">'+e+'</button>'}).join("")+'</div>'+
   '<textarea id="cm" rows="3" placeholder="Co się zgadza, a co nie? (opcjonalnie)" oninput="D.comment=this.value;save()">'+esc(D.comment||"")+'</textarea>'+

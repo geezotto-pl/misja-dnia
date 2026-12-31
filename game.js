@@ -509,7 +509,7 @@ R.settings=function(){
   var h=head()+'<h2>Ustawienia</h2>';
   h+='<div class="sec" style="margin-top:0">'+
   OPTK.map(function(o){return '<span class="lbl">'+o.em+' Misje „'+o.n+'”</span>'+prefChips(o.k)}).join("")+
-  '<button class="opt'+(!D.shareOff?" on":"")+'" data-a="share"><span class="em">📤</span><span><b>Wysyłaj wyniki testów '+(!D.shareOff?"✓":"")+'</b><span class="s">Imię, wiek, typ okolicy, strefy komfortu, cele, misje, oceny i punkty trafiają do arkusza Maćka. Bez zdjęć i lokalizacji. Notatka tylko, gdy zaznaczysz to przy ocenie.</span></span></button>'+
+  '<button class="opt'+(!D.shareOff?" on":"")+'" data-a="share"><span class="em">📤</span><span><b>Wysyłaj wyniki testów '+(!D.shareOff?"✓":"")+'</b><span class="s">Imię, wiek, typ okolicy, strefy komfortu, cele, misje, oceny i punkty trafiają do Maćka, autora aplikacji. Bez zdjęć i lokalizacji. Notatka tylko, gdy zaznaczysz to przy ocenie.</span></span></button>'+
   '<span class="lbl">📅 Codzienne przypomnienie</span>'+calButtons()+
   ((D.g.tester||D.g.dev)?'<button class="opt'+(D.g.tester?" on":"")+'" data-a="tester"><span class="em">🧪</span><span><b>Tryb testera '+(D.g.tester?"✓":"")+'</b><span class="s">Misje z kilku poziomów naraz, podgląd bazy, przeskakiwanie dni</span></span></button>':'')+
   (D.g.tester?'<div class="box"><b>🧪 Udawana lokalizacja</b><p class="small">Misje z mapą wystartują z wpisanego miejsca zamiast z GPS. Działa tylko w trybie testera.</p>'+
@@ -556,7 +556,7 @@ function sendSuggest(){var s=S.sug;if(!s.t.trim()){toast("Opisz najpierw misję"
   S.sug=null;S.hist=[];go(D.g?"today":"card",false);toast("Wysłane. Dzięki za pomysł! 🙌");
 }
 R.feedback=function(){var f=S.fb||(S.fb={t:"",k:""});
-  return head()+'<div class="page"><h2>Zgłoś uwagę</h2><p class="lead">Coś nie działa, jest niejasne albo masz pomysł? Napisz, trafi prosto do Maćka.</p>'+
+  return head()+'<div class="page"><h2>Zgłoś uwagę</h2><p class="lead">Coś nie działa, jest niejasne albo masz pomysł? Napisz, trafi prosto do Maćka, autora aplikacji.</p>'+
   '<div class="chips">'+[["blad","🐞 Coś nie działa"],["niejasne","🤔 Niejasne"],["pomysl","💡 Pomysł"],["inne","💬 Inne"]].map(function(o){return '<button class="chip'+(f.k===o[0]?" on":"")+'" data-a="fbk" data-v="'+o[0]+'">'+o[1]+'</button>'}).join("")+'</div>'+
   '<div style="height:12px"></div><textarea rows="5" data-in="fbt" placeholder="Opisz, co się stało albo co byś zmienił/a">'+esc(f.t)+'</textarea></div>'+bar("📤 Wyślij",false,"sendFeedback()")};
 function sendFeedback(){var f=S.fb;if(!f.t.trim()){toast("Napisz najpierw kilka słów");return}
@@ -616,7 +616,7 @@ function migrateAdvent(){if(!D.g||!D.adv)return;var dn=D.adv.done||{};
   D.g.log=D.g.log.map(function(l,i){return[l,i]}).sort(function(p,q){return p[0].day<q[0].day?1:p[0].day>q[0].day?-1:p[1]-q[1]}).map(function(p){return p[0]});
   delete D.adv;save()}
 /* ---------- ekran: nowości po aktualizacji (raz na każdą nowość) ---------- */
-var NEWS_ID="wersja-2";
+var NEWS_ID="wersja-21";
 function prefChips(k){var cur=katPref(k);return '<div class="chips">'+[["more","Częściej"],["some","Czasem"],["no","Nie pokazuj"]].map(function(o){return '<button class="chip'+(cur===o[0]?" on":"")+'" data-a="katpref" data-v="'+k+':'+o[0]+'">'+o[1]+'</button>'}).join("")+'</div>'}
 function pendingNews(){if(!D.g||!D.g.introDone)return null;return (D.news||[]).indexOf(NEWS_ID)<0?NEWS_ID:null}
 function newsDue(){return !!pendingNews()}
@@ -626,6 +626,7 @@ R.news=function(){var n=playedN(),st=isStarter();
     '<div class="box"><p>⚡ <b>Lekki początek.</b> '+(st?"Twoje najbliższe misje zajmą do 15 minut i większość zrobisz bez wychodzenia z domu.":"Po dłuższej przerwie wracasz od krótkiej misji.")+'</p>'+
     '<p>🎲 <b>Dużo nowych misji.</b> W losowaniu jest ich teraz ponad 230.</p>'+
     '<p>🗺️ <b>Spacery na miarę.</b> Misje z mapą trzymają się czasu, który masz na misję.</p>'+
+    '<p>🥾 <b>Nowy wygląd.</b> Kolor szlaku mówi, jak trudna jest misja: zielony to łatwa, niebieski normalna, czerwony trudna, a czarny Hero.</p>'+
     '<p>⚙️ <b>Ustawienia</b> mają własny ekran. Wejdziesz do nich z zakładki Postać.</p></div>'+
     '</div>'+bar("Do misji 🧭",false,"ACT.newsdone('"+NEWS_ID+"')");
 };
